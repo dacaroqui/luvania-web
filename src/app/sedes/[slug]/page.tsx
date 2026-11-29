@@ -38,7 +38,10 @@ export default async function SedePage({ params }: { params: Promise<Params> }) 
     { name: "Sedes", href: "/sedes" },
     { name: sede.name, href: `/sedes/${sede.slug}` },
   ];
-  const hours = sede.hours.filter((row) => !isInternal(row.hours));
+  const hours = sede.hours.map((row) => ({
+    ...row,
+    hours: isInternal(row.hours) ? "Confirma el horario con la sede" : row.hours,
+  }));
   const phone = sede.phoneDisplay && !isInternal(sede.phoneDisplay) ? sede.phoneDisplay : "";
   const mapQuery = encodeURIComponent(`${sede.address}, Bogotá, Colombia`);
 
