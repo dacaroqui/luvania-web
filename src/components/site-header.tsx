@@ -16,13 +16,18 @@ const zones = zonePages.map((item) => ({ href: `/zonas/${item.slug}`, name: item
 const specialties = especialidades.map((item) => ({ href: `/especialidades/${item.slug}`, name: item.name }));
 
 export function SiteHeader() {
+  const pathname = usePathname();
+  if (pathname === "/lp/caida-del-cabello") return null;
+  return <PrimaryHeader pathname={pathname} />;
+}
+
+function PrimaryHeader({ pathname }: { pathname: string }) {
   const header = useRef<HTMLElement>(null);
   const closeTimer = useRef<number>(0);
   const [menu, setMenu] = useState(false);
   const [mega, setMega] = useState(false);
   const [compact, setCompact] = useState(false);
   const [hoverable, setHoverable] = useState(false);
-  const pathname = usePathname();
   const onTreatments = pathname.startsWith("/tratamientos");
 
   useEffect(() => {

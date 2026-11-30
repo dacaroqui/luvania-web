@@ -5031,9 +5031,7 @@ dialog.sheet.vx-dialog { width: min(57rem, calc(100vw - 1.5rem)); border: 0; pad
 .lp-capilar .lp-capillary-hero h1 { max-width: none; }
 .lp-capilar .lp-capillary-hero .ficha-summary { max-width: none; }
 
-@media (min-width: 1024px) {
-  .lp-capillary-hero h1 { white-space: pre-line; }
-}
+
 .lp-capilar .lp-hair-stage,
 .lp-capilar .lp-hair-overview,
 .lp-capilar .lp-detail,
@@ -5175,3 +5173,27 @@ dialog.sheet.vx-dialog { width: min(57rem, calc(100vw - 1.5rem)); border: 0; pad
 .cart-list .treatment-frame { min-height: 0; }
 .cart-list .treatment-frame .flor { width: 1.65rem; }
 .cart-unavailable li { grid-template-columns: minmax(0, 1fr) auto; }
+
+.lp-capilar .lp-capillary-hero .ficha-hero-grid { grid-template-columns: minmax(0, 1fr); }
+.lp-capillary-brand { display: flex; margin-bottom: clamp(0.4rem, 1.4vw, 1.05rem); }
+.lp-capilar .lp-capillary-hero .ficha-summary { max-width: 39ch; }
+.lp-capilar .lp-capillary-hero .lp-hair-stage { width: 100%; min-width: 0; margin: 0; }
+.lp-capillary-hero .lp-hair-stage .lp-results-frame:not(.hair-mirror-live) .compare {
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+.lp-capillary-hero .lp-hair-stage .lp-results-frame:not(.hair-mirror-live) .compare img.hair-demo-photo {
+  width: 100%;
+  object-position: center 13%;
+  mask-image: none;
+}
+.lp-hair-caption {
+  margin-top: 0.6rem;
+  color: #654c43;
+  font-size: 0.83rem;
+  line-height: 1.35;
+}
+@media (min-width: 880px) {
+  .lp-capilar .lp-capillary-hero .ficha-hero-grid { grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); }
+  .lp-capillary-hero .lp-hair-stage .lp-results-frame:not(.hair-mirror-live) .compare { aspect-ratio: 3 / 2; }
+}

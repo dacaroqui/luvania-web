@@ -1,5 +1,6 @@
 import { BookButton } from "@/components/book-button";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { LogoLockup } from "@/components/logo-lockup";
 import { OfferCard, isPublishedOffer } from "@/components/offer-card";
 import { getGuide } from "@/data/guides";
 import type { Landing } from "@/data/landings/types";
@@ -57,7 +58,11 @@ export function LandingView({
   preview: boolean;
 }) {
   const queEs = patientCopy(treatment?.queEs);
-  const paraQuien = patientCopy(treatment?.paraQuien);
+  const capillaryHero = landing.slug === "caida-del-cabello";
+  const audience = patientCopy(treatment?.paraQuien);
+  const paraQuien = capillaryHero
+    ? audience.replace("más cabello en la almohada o una raya más amplia", "más pelo en la almohada o menos volumen en la parte superior")
+    : audience;
   const duracion = patientCopy(treatment?.duracion);
   const summary = patientCopy(treatment?.summary);
   const intro = landing.heroIntro || queEs || summary;
@@ -108,7 +113,6 @@ export function LandingView({
       : null,
   ].filter((item): item is { href: string; title: string; text: string; path: string } => Boolean(item));
   const portrait = treatment?.image;
-  const capillaryHero = landing.slug === "caida-del-cabello";
   const showPersonalSimulation = landing.simulation && landing.showPersonalSimulation !== false;
 
   return (
@@ -120,11 +124,11 @@ export function LandingView({
         ) : null}
         <div className="ficha-hero-grid">
           <div className="ficha-hero-copy">
-            <Breadcrumbs items={crumbs} />
+            {capillaryHero ? (
+              <div className="lp-capillary-brand" role="img" aria-label="Luvania"><LogoLockup /></div>
+            ) : <Breadcrumbs items={crumbs} />}
             <p className="ficha-kicker">{landing.heroKicker || especialidad?.name || "Valoración"}</p>
-            <h1 className="display">
-              {capillaryHero ? landing.heroTitle.replace(" pierde", "\npierde") : landing.heroTitle}
-            </h1>
+            <h1 className="display">{landing.heroTitle}</h1>
             {intro ? <p className="ficha-summary">{intro}</p> : null}
             <div className="ficha-hero-actions">
               <BookButton {...booking}>
@@ -133,30 +137,32 @@ export function LandingView({
               {showPersonalSimulation ? <a className="btn-line" href="#como-te-verias">Probar simulación</a> : null}
             </div>
           </div>
-          <div className="ficha-hero-visual">
-            <div className="ficha-portrait">
-              {portrait ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={portrait} alt={treatment?.name ?? ""} width={960} height={640} />
-              ) : (
-                <>
-                  {/* provisional: stock */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/stock/experiencia.webp" alt="" width={960} height={640} />
-                  <span className="lp-badge lp-portrait-badge">Foto provisional</span>
-                </>
-              )}
-            </div>
-            {!capillaryHero ? (
-              // eslint-disable-next-line @next/next/no-img-element
+          {capillaryHero ? (
+            <ResultadosReales withMirror showPersonalSimulation={showPersonalSimulation} />
+          ) : (
+            <div className="ficha-hero-visual">
+              <div className="ficha-portrait">
+                {portrait ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={portrait} alt={treatment?.name ?? ""} width={960} height={640} />
+                ) : (
+                  <>
+                    {/* provisional: stock */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/stock/experiencia.webp" alt="" width={960} height={640} />
+                    <span className="lp-badge lp-portrait-badge">Foto provisional</span>
+                  </>
+                )}
+              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img className="ficha-portrait-petal" src="/stock/petalo-a.webp" alt="" />
-            ) : null}
-            {preview && landing.showDoctor && !landing.simulation ? <DoctorPlaceholder /> : null}
-          </div>
+              {preview && landing.showDoctor && !landing.simulation ? <DoctorPlaceholder /> : null}
+            </div>
+          )}
         </div>
       </section>
 
-      {landing.simulation || (preview && landing.showResults) ? (
+      {!capillaryHero && (landing.simulation || (preview && landing.showResults)) ? (
         <ResultadosReales withMirror={landing.simulation} showPersonalSimulation={showPersonalSimulation} />
       ) : null}
 
@@ -296,7 +302,7 @@ export function LandingView({
       </section> : null}
 
       <div className="ficha-mobile-bar">
-        <BookButton {...booking}>Iniciar valoración</BookButton>
+        <BookButton {...booking}>{capillaryHero ? "Agendar valoración" : "Iniciar valoración"}</BookButton>
       </div>
     </main>
   );

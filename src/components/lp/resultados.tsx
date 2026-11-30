@@ -78,27 +78,28 @@ function ResultsCarousel() {
 function CapillaryExample({ showPersonalSimulation }: { showPersonalSimulation: boolean }) {
   const examples = {
     masculino: {
-      label: "Comparar el ejemplo de densidad en entradas",
+      label: "Comparar cómo se ven las entradas con menos y con más pelo",
       before: <ExamplePhoto style="masculino" side="antes" />,
       after: <ExamplePhoto style="masculino" side="despues" />,
     },
     femenino: {
-      label: "Comparar el ejemplo ilustrativo de densidad en la zona superior",
+      label: "Comparar cómo se ve la parte superior con menos y con más pelo",
       before: <ExamplePhoto style="femenino" side="antes" />,
       after: <ExamplePhoto style="femenino" side="despues" />,
     },
   };
 
   return (
-    <section className="lp-hair-stage" aria-label="Comparador de densidad capilar">
+    <figure className="lp-hair-stage" aria-label="Comparador de caída del cabello">
       <SimulationPanel examples={examples} showPersonalSimulation={showPersonalSimulation} />
-    </section>
+      <figcaption className="lp-hair-caption">Desliza para comparar. Ejemplo ilustrativo, no es un resultado de tratamiento.</figcaption>
+    </figure>
   );
 }
 
 function ExamplePhoto({ side, style }: { side: "antes" | "despues"; style: DensityStyle }) {
-  const area = style === "femenino" ? "la zona superior" : "las entradas";
-  const alt = side === "antes" ? `Retrato ilustrativo con menor densidad en ${area}` : `El mismo retrato con mayor densidad en ${area}`;
+  const area = style === "femenino" ? "la parte superior de la cabeza" : "las entradas";
+  const alt = `Retrato ilustrativo con ${side === "antes" ? "menos" : "más"} pelo en ${area}`;
   const file = style === "femenino" ? "capilar-raya" : "capilar-ejemplo";
   return (
     // eslint-disable-next-line @next/next/no-img-element

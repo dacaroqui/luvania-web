@@ -458,12 +458,12 @@ export function SimulationPanel({
   return (
     <div id="como-te-verias" className="hair-mirror">
       <div className="hair-mirror-toolbar">
-        <div className="hair-style-picker" role="group" aria-label="Estilo de densidad">
+        <div className="hair-style-picker" role="group" aria-label="Zona del cabello para comparar">
           <button type="button" disabled={aiPending || generated} aria-pressed={style === "masculino"} onClick={() => chooseStyle("masculino")}>
-            Masculino
+            {showPersonalSimulation ? "Masculino" : "Entradas"}
           </button>
           <button type="button" disabled={aiPending || generated} aria-pressed={style === "femenino"} onClick={() => chooseStyle("femenino")}>
-            Femenino
+            {showPersonalSimulation ? "Femenino" : "Parte superior"}
           </button>
         </div>
         {showPersonalSimulation ? (
