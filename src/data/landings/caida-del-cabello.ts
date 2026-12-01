@@ -8,7 +8,7 @@ const landing: Landing = {
   description: "¿Notas más pelo en el cepillo o menos volumen? Agenda una valoración por caída del cabello en Luvania, Bogotá.",
   heroKicker: "Valoración capilar en Bogotá",
   heroTitle: "¿Se te está cayendo más el pelo?",
-  heroIntro: "Si ves más pelo en el cepillo, notas las entradas más marcadas o tienes menos volumen, podemos orientarte. En la valoración revisamos tu cuero cabelludo y hablamos de qué hacer.",
+  heroIntro: "Revisamos tu cuero cabelludo y te orientamos.",
   promoFilter: "related",
   simulation: true,
   showPersonalSimulation: false,

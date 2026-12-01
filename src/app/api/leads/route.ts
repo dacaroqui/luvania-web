@@ -9,6 +9,7 @@ const leadSchema = z.object({
   sede: z.enum(slugs),
   tratamiento: z.string().trim().max(160).optional().or(z.literal("")),
   promo: z.string().trim().max(160).optional().or(z.literal("")),
+  preferencia: z.object({ fecha: z.iso.date(), hora: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/).optional() }).optional(),
   consentimiento: z.literal(true),
   website: z.string().max(0).optional().or(z.literal("")),
 });
@@ -45,6 +46,7 @@ export async function POST(request: Request) {
     sede: parsed.data.sede,
     tratamiento: parsed.data.tratamiento || "",
     promo: parsed.data.promo || "",
+    ...(parsed.data.preferencia ? { preferencia: parsed.data.preferencia } : {}),
     origen: request.headers.get("referer") || "",
     at: new Date().toISOString(),
   };

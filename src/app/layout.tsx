@@ -1,3 +1,4 @@
+import { branchHours } from "@/lib/agenda/branch-hours";
 import { PageMotion } from "@/components/page-motion";
 import { FlorBackdrop } from "@/components/flor-backdrop";
 import { SiteFooter } from "@/components/site-footer";
@@ -11,6 +12,7 @@ import type { Metadata } from "next";
 import { Bodoni_Moda, Figtree } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
+import "./editorial-sections.css";
 
 const sans = Figtree({
   subsets: ["latin"],
@@ -51,11 +53,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </a>
         <Providers
           demoCart={process.env.VERCEL_ENV !== "production"}
-          sedes={resolveSedes().map(({ slug, name, neighborhood, whatsapp }) => ({
+          sedes={resolveSedes().map(({ slug, name, neighborhood, whatsapp, hours }) => ({
             slug,
             name,
             neighborhood,
             whatsapp,
+            hours: branchHours(hours),
           }))}
         >
           <SiteHeader />

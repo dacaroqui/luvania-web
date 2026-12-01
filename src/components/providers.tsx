@@ -11,13 +11,19 @@ import { SedeGate } from "./sede-gate";
 
 type AgendaRequest = { tratamiento?: string; tratamientoId?: string; necesidad?: string; sede?: string; promo?: string };
 
+type CapillaryStyle = "masculino" | "femenino";
+
 type AgendaApi = {
+  capillaryStyle: CapillaryStyle;
+  setCapillaryStyle: (style: CapillaryStyle) => void;
   openAgenda: (request?: AgendaRequest) => void;
   sedes: AgendaSede[];
 };
 
 const AgendaContext = createContext<AgendaApi>({
   openAgenda: () => undefined,
+  capillaryStyle: "masculino",
+  setCapillaryStyle: () => undefined,
   sedes: [],
 });
 
@@ -35,6 +41,7 @@ export function Providers({
   demoCart: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const [capillaryStyle, setCapillaryStyle] = useState<CapillaryStyle>("masculino");
   const [tratamiento, setTratamiento] = useState<string | undefined>();
   const [tratamientoId, setTratamientoId] = useState<string | undefined>();
   const [necesidad, setNecesidad] = useState<string | undefined>();
@@ -66,7 +73,7 @@ export function Providers({
     return () => window.removeEventListener("hashchange", sync);
   }, [openAgenda]);
 
-  const api = useMemo(() => ({ openAgenda, sedes }), [openAgenda, sedes]);
+  const api = useMemo(() => ({ openAgenda, sedes, capillaryStyle, setCapillaryStyle }), [openAgenda, sedes, capillaryStyle]);
 
   return (
     <AgendaContext.Provider value={api}>
@@ -77,6 +84,7 @@ export function Providers({
           <SedeGate sedes={sedes} />
           <AgendaSheet
             open={open}
+            capillaryProfile={capillaryStyle === "femenino" ? "mujer" : "hombre"}
             preview={demoCart}
             tratamientoInicial={tratamiento}
             tratamientoId={tratamientoId}

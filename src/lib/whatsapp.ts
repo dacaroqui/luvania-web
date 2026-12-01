@@ -2,7 +2,7 @@ import { site } from "@/data/site";
 import { agendaMessage } from "./agenda-message";
 import { waLink } from "./format";
 
-export function agendaLink(input: { sede: string; whatsapp: string; tratamiento: string; url: string }) {
+export function agendaLink(input: { sede: string; whatsapp: string; tratamiento: string; url: string; preferencia?: { fecha: string; hora?: string } | null }) {
   return waLink(input.whatsapp, agendaMessage(input));
 }
 

@@ -1,0 +1,69 @@
+import { dateFor } from "@/lib/agenda/branch-hours";
+import { useState } from "react";
+
+const monthFormat = new Intl.DateTimeFormat("es-CO", { month: "long", year: "numeric", timeZone: "UTC" });
+const dayFormat = new Intl.DateTimeFormat("es-CO", { dateStyle: "full", timeZone: "UTC" });
+const weekdays = ["L", "M", "X", "J", "V", "S", "D"];
+
+export function AppointmentCalendar({ dates, day, onDay, times, time, onTime, preferred = false }: {
+  dates: string[];
+  day: string | null;
+  onDay: (date: string) => void;
+  times: { id: string; label: string }[];
+  time?: string | null;
+  onTime: (id: string) => void;
+  preferred?: boolean;
+}) {
+  const [visibleMonth, setVisibleMonth] = useState<string>();
+  const months = [...new Set(dates.map((date) => date.slice(0, 7)))].sort();
+  const month = visibleMonth && months.includes(visibleMonth)
+    ? visibleMonth : day && months.includes(day.slice(0, 7)) ? day.slice(0, 7) : months[0];
+  if (!month) return null;
+
+  const monthIndex = months.indexOf(month);
+  const first = dateFor(`${month}-01`);
+  const days = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+  const offset = (first.getUTCDay() + 6) % 7;
+  const selected = day ? dayFormat.format(dateFor(day)) : "";
+
+  return (
+    <div className="vx-booking-calendar">
+      <fieldset className="vx-field">
+        <legend>{preferred ? "Fecha preferida" : "Fecha de la videollamada"}</legend>
+        <div className="vx-calendar">
+          <div className="vx-calendar-month">
+            <button type="button" aria-label="Mes anterior" disabled={monthIndex === 0}
+              onClick={() => setVisibleMonth(months[monthIndex - 1])}>‹</button>
+            <strong aria-live="polite">{monthFormat.format(first)}</strong>
+            <button type="button" aria-label="Mes siguiente" disabled={monthIndex === months.length - 1}
+              onClick={() => setVisibleMonth(months[monthIndex + 1])}>›</button>
+          </div>
+          <div className="vx-calendar-days">
+            {weekdays.map((label, index) => <span key={index} aria-hidden="true">{label}</span>)}
+            {Array.from({ length: offset }, (_, index) => <span key={`empty-${index}`} aria-hidden="true" />)}
+            {Array.from({ length: days }, (_, index) => {
+              const number = index + 1;
+              const date = `${month}-${String(number).padStart(2, "0")}`;
+              return <button key={date} type="button" aria-label={dayFormat.format(dateFor(date))}
+                disabled={!dates.includes(date)} aria-pressed={date === day} onClick={() => onDay(date)}>{number}</button>;
+            })}
+          </div>
+        </div>
+      </fieldset>
+      {day ? (
+        <fieldset className="vx-field vx-calendar-times">
+          <legend>{preferred ? "Hora preferida" : "Horarios disponibles"}</legend>
+          <p className="vx-question-help">{selected} · hora de Bogotá</p>
+          {times.length ? (
+            <div className="vx-chips">
+              {times.map(({ id, label }) => (
+                <button key={id} type="button" className={id === time ? "is-on" : ""}
+                  aria-pressed={id === time} onClick={() => onTime(id)}>{label}</button>
+              ))}
+            </div>
+          ) : <p>La sede te confirmará el horario de esa fecha.</p>}
+        </fieldset>
+      ) : <p className="vx-question-help">Elige la fecha para ver las horas.</p>}
+    </div>
+  );
+}
