@@ -29,11 +29,10 @@ const landing: Landing = {
       id: "zona",
       prompt: "¿En qué zona específica te gustaría enfocarte?",
       choices: [
-        { id: "entradas", label: "Entradas" },
+        { id: "entradas", label: "Frente y entradas" },
+        { id: "raya", label: "Raya central" },
         { id: "coronilla", label: "Coronilla" },
-        { id: "raya", label: "Zona superior" },
-        { id: "parches", label: "Parches" },
-        { id: "todo", label: "Todo el cuero" },
+        { id: "todo", label: "Pérdida generalizada" },
       ],
     },
     {
