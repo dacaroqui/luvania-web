@@ -607,7 +607,7 @@ export function ValuationWizard({
                   else chooseOne(question, label);
                 }}>
                 {isZone ? <CapillaryZoneArt zone={id} profile={profile} /> : <ExperienceIcon id={id} />}
-                <span>{id === "no-se" ? uncertainLabel : id === "todo" ? "Todo el cuero cabelludo" : experienceLabels[id] ?? label}</span>
+                <span>{id === "no-se" ? uncertainLabel : experienceLabels[id] ?? label}</span>
                 {on ? <i aria-hidden="true">✓</i> : null}
               </button>
             );
