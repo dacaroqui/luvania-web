@@ -106,6 +106,7 @@ export interface Offer {
 }
 
 export interface AgendaSede {
+  hours: import("@/lib/agenda/branch-hours").BranchHours;
   slug: string;
   name: string;
   neighborhood: string;

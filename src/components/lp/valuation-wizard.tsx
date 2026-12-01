@@ -10,11 +10,16 @@ import { agendaLink } from "@/lib/whatsapp";
 import { submitCrmLead, type CrmAnswer } from "@/lib/crm-lead";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { AppointmentCalendar } from "./appointment-calendar";
+import { preferredHours, upcomingBranchDays } from "@/lib/agenda/branch-hours";
+import { site } from "@/data/site";
+import type { AgendaSede } from "@/data/types";
 import { CloseButton } from "../close-button";
+import { CapillaryZoneArt, capillaryProfiles, type CapillaryProfile } from "./capillary-choice-art";
 
 type Answer = { opciones: string[]; texto: string };
-type Modality = "presencial" | "virtual" | "hibrida";
-type Sede = { slug: string; name: string; whatsapp?: string };
+type Modality = "presencial" | "virtual";
+type Sede = AgendaSede;
 
 const empty = (): Answer => ({ opciones: [], texto: "" });
 
@@ -26,6 +31,11 @@ const ANTES: LandingQuestion = {
     { id: "cabina", label: "Sí, tratamientos en cabina" },
     { id: "productos", label: "Sí, productos o suplementos" },
   ],
+};
+
+const CAPILLARY_BEFORE: LandingQuestion = {
+  ...ANTES,
+  choices: [...ANTES.choices, { id: "todo-antes", label: "Todo lo anterior" }],
 };
 
 const ZONA: LandingQuestion = {
@@ -62,13 +72,11 @@ const STEPS = [
 const capillaryModalityPhotos = {
   presencial: { src: "/images/valoracion-capilar-ilustrativa.webp", description: "Visita una sede para la prevaloración." },
   virtual: { src: "/images/prevaloracion-capilar-virtual.webp", description: "Conversa con el equipo por videollamada." },
-  hibrida: { src: "/images/prevaloracion-capilar-hibrida.webp", description: "Combina una visita a la sede con una videollamada." },
 };
 
 const modalities = [
   { id: "presencial", title: "Presencial", description: "En una sede", icon: "M4 20V7l8-4 8 4v13M3 20h18M10 20v-5h4v5M8 10h1m6 0h1" },
   { id: "virtual", title: "Virtual", description: "Por videollamada", icon: "M4 7h11v10H4zM15 10l5-3v10l-5-3" },
-  { id: "hibrida", title: "Híbrida", description: "En sede y por video", icon: "M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4" },
 ] as const;
 
 export function ValuationWizard({
@@ -79,6 +87,7 @@ export function ValuationWizard({
   extras,
   sedes,
   frame = "page",
+  capillaryProfile = "neutral",
   origin = null,
   promo,
   initialSede = null,
@@ -92,6 +101,7 @@ export function ValuationWizard({
   extras: ExtraNeed[];
   sedes: Sede[];
   frame?: "page" | "dialog";
+  capillaryProfile?: CapillaryProfile;
   origin?: { id: string; name: string } | null;
   promo?: string;
   initialSede?: string | null;
@@ -101,6 +111,9 @@ export function ValuationWizard({
   const agenda = useMemo(() => createMockAgenda(preview), [preview]);
   const scrollArea = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);
+  const [questionIndex, setQuestionIndex] = useState(0);
+  const profile = capillaryProfile;
+  const heading = useRef<HTMLHeadingElement>(null);
   const [appointmentDetails, setAppointmentDetails] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [patient, setPatient] = useState({ nombre: "", celular: "", email: "" });
@@ -118,8 +131,12 @@ export function ValuationWizard({
   const [sede, setSede] = useState<string | null>(initialSede);
   const [slots, setSlots] = useState<AgendaSlot[]>([]);
   const [day, setDay] = useState<string | null>(null);
+  const [preferredTime, setPreferredTime] = useState<string | null>(null);
+  const isCapillaryDialog = frame === "dialog" && path.replace(/\/$/, "") === `/lp/${caidaLanding.slug}`;
+  const isCapillaryFlow = isCapillaryDialog && needId === caidaLanding.needId;
   const [slot, setSlot] = useState<AgendaSlot | null>(null);
   const [meetState, setMeetState] = useState<"loading" | "ready" | "unavailable">("loading");
+  const [meetSlots, setMeetSlots] = useState<AgendaSlot[]>([]);
   const [meetUrl, setMeetUrl] = useState("");
   const [meetPending, setMeetPending] = useState(false);
   const meetRequest = useRef<{ start: string; id: string } | null>(null);
@@ -136,34 +153,36 @@ export function ValuationWizard({
   }, []);
 
   useEffect(() => {
+    if (step !== 2) return;
+    const controller = new AbortController();
+    setMeetState("loading");
+    void fetch("/api/agenda/meet", { signal: controller.signal }).then(async (response) => {
+      if (!response.ok) throw new Error("agenda");
+      const data = await response.json() as { enabled: boolean; slots: AgendaSlot[] };
+      if (controller.signal.aborted) return;
+      setMeetState(data.enabled ? "ready" : "unavailable");
+      setMeetSlots(data.enabled ? data.slots : []);
+    }).catch(() => {
+      if (controller.signal.aborted) return;
+      setMeetState("unavailable");
+      setMeetSlots([]);
+    });
+    return () => controller.abort();
+  }, [step]);
+
+  useEffect(() => {
     if (step !== 2 || !modality) return;
     let live = true;
-    const controller = new AbortController();
     function showSlots(next: AgendaSlot[]) {
       if (!live) return;
       setSlots(next);
-      setDay((current) => next.some((item) => item.day === current) ? current : next[0]?.day ?? null);
+      setDay((current) => next.some((item) => item.day === current) ? current : isCapillaryFlow ? null : next[0]?.day ?? null);
       setSlot((current) => next.find((item) => item.id === current?.id) ?? null);
     }
-    if (modality === "virtual") {
-      setMeetState("loading");
-      void fetch("/api/agenda/meet", { signal: controller.signal }).then(async (response) => {
-        if (!response.ok) throw new Error("agenda");
-        const data = await response.json() as { enabled: boolean; slots: AgendaSlot[] };
-        if (!live) return;
-        setMeetState(data.enabled ? "ready" : "unavailable");
-        showSlots(data.slots);
-      }).catch(() => {
-        if (live) { setMeetState("unavailable"); showSlots([]); }
-      });
-    } else {
-      void agenda.getSlots({ modality, sede, days: 5 }).then(showSlots);
-    }
-    return () => {
-      live = false;
-      controller.abort();
-    };
-  }, [agenda, modality, sede, step]);
+    if (modality === "virtual") showSlots(meetSlots);
+    else if (!isCapillaryFlow) void agenda.getSlots({ modality, sede, days: 5 }).then(showSlots);
+    return () => { live = false; };
+  }, [agenda, isCapillaryFlow, meetSlots, modality, sede, step]);
 
   const provided = questions.length ? questions : caidaLanding.questions;
   const bank = [...provided];
@@ -185,8 +204,16 @@ export function ValuationWizard({
     setErrors((currentErrors) => ({ ...currentErrors, [question.id]: "" }));
   };
 
-  const needsSede = modality === "presencial" || modality === "hibrida";
+  const availableModalities = modalities.filter(({ id }) =>
+    id === "presencial" || isCapillaryDialog || modality === "virtual" || (meetState === "ready" && meetSlots.length > 0),
+  );
+  const needsSede = modality === "presencial";
   const wantsSlot = modality !== null;
+  const branch = needsSede ? sedes.find((item) => item.slug === sede) : undefined;
+  const branchDays = useMemo(() => branch && isCapillaryFlow ? upcomingBranchDays(branch.hours) : [], [branch, isCapillaryFlow]);
+  const branchTimes = branch && day ? preferredHours(branch.hours, day) : [];
+  const appointmentPreference = isCapillaryFlow && branch && day
+    ? { fecha: day, ...(preferredTime ? { hora: preferredTime } : {}) } : null;
   const hairDetail = picked.includes("caida-cabello") || answerOf("zona-general").opciones.includes("Cabello");
   const days = [...new Set(slots.map((item) => item.day))];
   const guidedHair = needId === "caida-cabello" && picked.includes(needId);
@@ -211,7 +238,10 @@ export function ValuationWizard({
     if (index === 2) {
       if (!modality) next.modalidad = "Elige cómo quieres la valoración.";
       if (modality === "virtual" && (meetState !== "ready" || !slot)) next.horario = "Elige un horario disponible para continuar.";
-      if (needsSede && !sede) next.sede = "Elige una sede.";
+      if (needsSede && !branch) next.sede = "Elige una sede.";
+      if (isCapillaryFlow && branch && (!day || !branchDays.includes(day))) next.horario = "Selecciona una fecha.";
+      else if (isCapillaryFlow && branchTimes.length && !branchTimes.includes(preferredTime ?? "")) next.horario = "Selecciona una hora.";
+      if (modality === "virtual" && meetState === "unavailable") next.horario = "Puedes llamar a Luvania o elegir la valoración presencial.";
     }
     if (index === 3) {
       if (patient.nombre.trim().length < 2) next.nombre = "Escribe tu nombre.";
@@ -227,11 +257,13 @@ export function ValuationWizard({
     return !hasErrors;
   }
 
-  function go(nextStep: number) {
+  function go(nextStep: number, nextQuestion = 0) {
     if (scrollArea.current) scrollArea.current.scrollTop = 0;
     setAppointmentDetails(false);
     setStep(nextStep);
+    setQuestionIndex(nextQuestion);
     setErrors({});
+    if (isCapillaryFlow) focusHeading();
   }
 
   function pack(question: LandingQuestion, value: Answer | undefined): CrmAnswer {
@@ -287,8 +319,7 @@ export function ValuationWizard({
     let reserved = reservationId;
     if (preview && slot && wantsSlot) {
       try {
-        const channel = modality === "presencial" ? "sede" : "meet";
-        const result = await agenda.reserve(slot, channel);
+        const result = await agenda.reserve(slot, "sede");
         reserved = result.reservationId;
         setReservationId(result.reservationId);
       } catch {
@@ -336,6 +367,7 @@ export function ValuationWizard({
           sede: chosen.slug,
           tratamiento: origin?.name || needId,
           promo: promo ?? "",
+          ...(appointmentPreference ? { preferencia: appointmentPreference } : {}),
           consentimiento: true,
           website,
         }),
@@ -352,6 +384,7 @@ export function ValuationWizard({
           whatsapp: chosen.whatsapp,
           tratamiento: `${origin?.name || "una valoración"}. Me llamo ${patient.nombre.trim()}. Celular ${patient.celular.trim()}`,
           url: window.location.href,
+          preferencia: appointmentPreference,
         }),
         "_blank",
         "noopener,noreferrer",
@@ -374,24 +407,93 @@ export function ValuationWizard({
     ["Sede", sedes.find((item) => item.slug === sede)?.name ?? ""],
     ["Modalidad", modalities.find((item) => item.id === modality)?.title ?? ""],
     ["Tratamiento", origin?.name ?? ""],
-    ["Horario", slot ? `${slot.dayLabel} ${slot.label}${preview && modality !== "virtual" ? " · ejemplo, sin confirmar" : " · hora Colombia"}` : preview ? "" : "Te confirmaremos la disponibilidad"],
+    ["Horario", appointmentPreference ? `${appointmentPreference.fecha}${preferredTime ? ` a las ${preferredTime}` : ""} · por confirmar` : slot ? `${slot.dayLabel} ${slot.label}${preview && modality !== "virtual" ? " · ejemplo, sin confirmar" : " · hora Colombia"}` : preview ? "" : "Te confirmaremos la disponibilidad"],
   ].filter(([, value]) => value);
 
-  const isCapillaryDialog = frame === "dialog" && path.replace(/\/$/, "") === `/lp/${caidaLanding.slug}`;
+  const capillaryQuestion = !isCapillaryFlow ? undefined
+    : step === 0 ? [byId("zona"), byId("desde-cuando")][questionIndex]
+    : step === 1 ? [CAPILLARY_BEFORE, byId("cuando")][questionIndex] : undefined;
+  const portrait = step < 2 ? capillaryProfiles.find((item) => item.id === profile)?.image : undefined;
+  const selectedZones = byId("zona")?.choices.filter((zone) => answerOf("zona").opciones.includes(zone.label)) ?? [];
+  const [lastZone, setLastZone] = useState<string>();
+  const illustratedZone = selectedZones.find((zone) => zone.id === lastZone) ?? selectedZones.at(-1);
+  const progress = isCapillaryFlow
+    ? [questionIndex + 1, questionIndex + 3, appointmentDetails ? 6 : 5, 7][step]
+    : step + 1;
+  const totalSteps = isCapillaryFlow ? 7 : STEPS.length;
+  const title = phase === "recibida" ? (meetUrl ? "Valoración confirmada" : "Solicitud recibida")
+    : capillaryQuestion?.id === "zona" ? "¿En qué zona notas el cambio?"
+    : capillaryQuestion?.id === "desde-cuando" ? "¿Desde cuándo notas la caída?"
+    : capillaryQuestion ? capillaryQuestion.prompt
+    : step === 2 && appointmentDetails ? (isCapillaryFlow ? (needsSede ? "¿En qué sede te gustaría atenderte?" : "¿Qué horario te funciona?") : "Elige los detalles de tu cita")
+    : STEPS[step].title;
+
+  function focusHeading() {
+    if (scrollArea.current) scrollArea.current.scrollTop = 0;
+    requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
+  }
+
+  function changeQuestion(index: number) {
+    setQuestionIndex(index);
+    setErrors({});
+    focusHeading();
+  }
+
+  function back() {
+    if (step === 2 && appointmentDetails) {
+      setAppointmentDetails(false);
+      setErrors({});
+      if (isCapillaryFlow) focusHeading();
+    } else if (isCapillaryFlow && step < 2 && questionIndex > 0) {
+      changeQuestion(questionIndex - 1);
+    } else if (isCapillaryFlow && step === 3) {
+      setStep(2);
+      setAppointmentDetails(true);
+      setErrors({});
+      focusHeading();
+    } else {
+      go(step - 1, isCapillaryFlow ? 1 : 0);
+    }
+  }
+
+  function advance() {
+    if (capillaryQuestion && !answerOf(capillaryQuestion.id).opciones.length) {
+      setErrors({ [capillaryQuestion.id]: "Selecciona una opción para continuar." });
+      return;
+    }
+    if (isCapillaryFlow && step < 2 && questionIndex === 0) {
+      changeQuestion(questionIndex + 1);
+      return;
+    }
+    if (step === 2 && !appointmentDetails) {
+      if (!modality) {
+        setErrors({ modalidad: "Elige cómo quieres la valoración." });
+        return;
+      }
+      setErrors({});
+      setAppointmentDetails(true);
+      if (isCapillaryFlow) focusHeading();
+      return;
+    }
+    if (validate(step)) go(step + 1);
+  }
 
   const shell = (
     <div className={`vx ${frame === "dialog" ? "is-dialog" : ""}${isCapillaryDialog ? " vx-capillary-dialog" : ""}`}>
       {isCapillaryDialog ? (
         <aside className="vx-clinician" aria-label="Quién te atiende">
-          <div className="vx-clinician-photo">
+          <div className="vx-clinician-photo" data-zone={portrait && illustratedZone?.id}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/valoracion-capilar-ilustrativa.webp" width={720} height={1080}
-              alt="Una profesional examina el cuero cabelludo de una paciente" decoding="async" />
+            <img src={portrait ?? "/images/valoracion-capilar-ilustrativa.webp"} width={portrait ? 750 : 720}
+              height={portrait ? 750 : 1080} alt="" decoding="async" />
+            {portrait && illustratedZone && capillaryQuestion?.id === "zona" ? (
+              <div className="vx-photo-zone"><CapillaryZoneArt zone={illustratedZone.id} profile={profile} /><span>{illustratedZone.label}</span></div>
+            ) : null}
           </div>
           <div className="vx-clinician-copy">
             <p>Valoración capilar</p>
-            <strong className="display">Equipo Luvania</strong>
-            <span>Profesional por confirmar</span>
+            <strong className="display">{portrait ? "Referencia capilar" : "Equipo Luvania"}</strong>
+            {portrait ? null : <span>Profesional por confirmar</span>}
             <small>Imagen ilustrativa</small>
           </div>
         </aside>
@@ -406,17 +508,17 @@ export function ValuationWizard({
         <header className="vx-top">
           <p>{isCapillaryDialog ? "Prevaloración capilar" : "Valoración personalizada"}</p>
           <div className="vx-top-end">
-            <p>0{step + 1} / 04</p>
+            <p aria-label={`Paso ${progress} de ${totalSteps}`}>0{progress} / 0{totalSteps}</p>
             {frame === "dialog" && onClose ? <CloseButton onClick={onClose} /> : null}
           </div>
         </header>
-        <div className="vx-progress" aria-hidden="true">
-          {STEPS.map((item, index) => (
-            <span key={item.title} className={index <= step ? "is-done" : ""} />
+        <div className="vx-progress" style={{ gridTemplateColumns: `repeat(${totalSteps}, minmax(0, 1fr))` }} aria-hidden="true">
+          {Array.from({ length: totalSteps }, (_, index) => (
+            <span key={index} className={index < progress ? "is-done" : ""} />
           ))}
         </div>
         <div className="vx-heading">
-          <h3 className="display">{phase === "recibida" ? (meetUrl ? "Valoración confirmada" : "Solicitud recibida") : step === 2 && appointmentDetails ? "Elige los detalles de tu cita" : STEPS[step].title}</h3>
+          <h3 className="display" id="vx-question" ref={heading} tabIndex={-1}>{title}</h3>
         </div>
         <div className={frame === "dialog" ? "vx-scroll" : "vx-scroll thin-scroll"} ref={scrollArea}>
           {phase === "recibida" ? (
@@ -434,9 +536,10 @@ export function ValuationWizard({
               ) : <p>{note || "Siguiente paso: te escribimos al celular que dejaste para acordar la sede y la hora."}</p>}
             </div>
           ) : (
-            <div className="vx-step" key={step}>
-              {step === 0 ? renderStepOne() : null}
-              {step === 1 ? renderStepTwo() : null}
+            <div className="vx-step" key={progress}>
+              {capillaryQuestion ? renderCapillaryQuestion(capillaryQuestion) : null}
+              {step === 0 && !isCapillaryFlow ? renderStepOne() : null}
+              {step === 1 && !isCapillaryFlow ? renderStepTwo() : null}
               {step === 2 ? renderStepThree() : null}
               {step === 3 ? renderStepFour() : null}
             </div>
@@ -444,13 +547,8 @@ export function ValuationWizard({
         </div>
         {phase === "form" ? (
           <div className="vx-nav">
-            {step > 0 ? (
-              <button type="button" className="btn-line" disabled={pending || meetPending} onClick={() => {
-                if (step === 2 && appointmentDetails) {
-                  setAppointmentDetails(false);
-                  setErrors({});
-                } else go(step - 1);
-              }}>
+            {progress > 1 ? (
+              <button type="button" className="btn-line" disabled={pending || meetPending} onClick={back}>
                 Volver
               </button>
             ) : (
@@ -460,18 +558,7 @@ export function ValuationWizard({
               <button
                 type="button"
                 className="btn-coral"
-                onClick={() => {
-                  if (step === 2 && !appointmentDetails) {
-                    if (!modality) {
-                      setErrors({ modalidad: "Elige cómo quieres la valoración." });
-                      return;
-                    }
-                    setErrors({});
-                    setAppointmentDetails(true);
-                    return;
-                  }
-                  if (validate(step)) go(step + 1);
-                }}
+                onClick={advance}
               >
                 Continuar
               </button>
@@ -492,6 +579,42 @@ export function ValuationWizard({
       <p id={`${id}-error`} className="vx-error" role="alert">
         {errors[id]}
       </p>
+    );
+  }
+
+  function renderCapillaryQuestion(question: LandingQuestion) {
+    const isZone = question.id === "zona";
+    const selected = answerOf(question.id).opciones;
+    const uncertainLabel = profile === "mujer" ? "No estoy segura" : profile === "hombre" ? "No estoy seguro" : "No lo sé";
+    return (
+      <fieldset className="vx-field" aria-labelledby="vx-question">
+        {isZone ? (
+          <div className="vx-zone-intro">
+            {portrait ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img className="vx-zone-portrait" src={portrait} alt="" width={48} height={48} />
+            ) : null}
+            <p className="vx-question-help">Puedes seleccionar más de una opción.</p>
+          </div>
+        ) : null}
+        <div className="vx-cards vx-capillary-options">
+          {question.choices.map(({ id, label }) => {
+            const on = selected.includes(label);
+            return (
+              <button key={id} type="button" className={on ? "is-on" : ""} aria-pressed={on}
+                onClick={() => {
+                  if (isZone) { toggleMany(question, label); setLastZone(id); }
+                  else chooseOne(question, label);
+                }}>
+                {isZone ? <CapillaryZoneArt zone={id} profile={profile} /> : <ExperienceIcon id={id} />}
+                <span>{id === "no-se" ? uncertainLabel : id === "todo" ? "Todo el cuero cabelludo" : experienceLabels[id] ?? label}</span>
+                {on ? <i aria-hidden="true">✓</i> : null}
+              </button>
+            );
+          })}
+        </div>
+        {renderFieldError({ id: question.id })}
+      </fieldset>
     );
   }
 
@@ -568,13 +691,14 @@ export function ValuationWizard({
         <>
           {promo ? <p className="agenda-summary">{promo}</p> : null}
           <div className="vx-cards vx-modalities" role="group" aria-label="Modalidad">
-            {modalities.map(({ id, title, description, icon }) => (
+            {availableModalities.map(({ id, title, description, icon }) => (
               <button key={id} type="button" className={modality === id ? "is-on" : ""} aria-pressed={modality === id}
                 onClick={() => {
                   if (modality !== id) {
                     setSlots([]);
                     setDay(null);
                     setSlot(null);
+                    setPreferredTime(null);
                   }
                   setModality(id);
                   setErrors({});
@@ -591,6 +715,51 @@ export function ValuationWizard({
             ))}
           </div>
           {renderFieldError({ id: "modalidad" })}
+        </>
+      );
+    }
+    if (isCapillaryFlow) {
+      return (
+        <>
+          {needsSede ? (
+            <fieldset className="vx-field">
+              <legend>Sede</legend>
+              <div className="vx-chips">
+                {sedes.map((item) => (
+                  <button key={item.slug} type="button" className={sede === item.slug ? "is-on" : ""}
+                    aria-pressed={sede === item.slug} onClick={() => {
+                      if (sede !== item.slug) { setDay(null); setPreferredTime(null); }
+                      setSede(item.slug);
+                      setErrors({});
+                    }}>{item.name}</button>
+                ))}
+              </div>
+              {renderFieldError({ id: "sede" })}
+            </fieldset>
+          ) : null}
+          {branch ? (
+            <>
+              <p className="vx-question-help">La fecha y la hora son preferencias. La sede confirmará tu cita.</p>
+              <AppointmentCalendar key={branch.slug} preferred dates={branchDays} day={day}
+                onDay={(value) => { setDay(value); setPreferredTime(null); setErrors({}); }}
+                times={branchTimes.map((hour) => ({ id: hour, label: hour }))}
+                time={preferredTime} onTime={(value) => { setPreferredTime(value); setErrors({}); }} />
+            </>
+          ) : null}
+          {modality === "virtual" ? (
+            meetState === "loading" ? <p role="status">Consultando horarios…</p> : days.length ? (
+              <AppointmentCalendar key="meet" dates={days} day={day}
+                onDay={(value) => { setDay(value); setSlot(null); setErrors({}); }}
+                times={slots.filter((item) => item.day === day)}
+                time={slot?.id} onTime={(id) => {
+                  setSlot(slots.find((item) => item.id === id && item.day === day) ?? null);
+                  setErrors({});
+                }} />
+            ) : (
+              <p>No hay horarios virtuales para reservar en línea. <a className="underline" href={`tel:${site.mobileTel}`}>Llama a Luvania</a>.</p>
+            )
+          ) : null}
+          {renderFieldError({ id: "horario" })}
         </>
       );
     }
@@ -634,7 +803,7 @@ export function ValuationWizard({
           </fieldset>
         ) : null}
         {modality !== "virtual" && wantsSlot && (!needsSede || sede) ? (
-          preview && slots.length ? (
+          preview && slots.length && !isCapillaryFlow ? (
             <div>
               <span className="lp-badge">Horarios de ejemplo (opcional)</span>
               <div className="vx-chips">
@@ -758,6 +927,11 @@ const experienceLabels: Record<string, string> = {
   semana: "Lo antes posible", mes: "El próximo mes", tres: "Estoy explorando",
 };
 const experienceIcons: Record<string, string> = {
+  semanas: "M5 6h14v14H5zM8 4v4m8-4v4M5 10h14m2 4h4",
+  meses: "M5 6h14v14H5zM8 4v4m8-4v4M5 10h14m2 4h4m2 0h4m-10 3h4",
+  ano: "M5 6h14v14H5zM8 4v4m8-4v4M5 10h14m3 6 3 2 5-5",
+  "no-se": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-2.5-12a2.5 2.5 0 1 1 3 2.5l-.5 1.5m0 3h.01",
+  "todo-antes": "M5 6h3m3 0h8M5 12h3m3 0h8M5 18h3m3 0h8",
   "primera": "M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z",
   "cabina": "M4 19V7l8-4 8 4v12M3 19h18M10 19v-5h4v5",
   "productos": "M9 4h6v4l3 3v8H6v-8l3-3zm-3 9h12",

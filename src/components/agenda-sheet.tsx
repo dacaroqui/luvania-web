@@ -5,10 +5,12 @@ import type { AgendaSede } from "@/data/types";
 import { extraNeedsFor, getLanding } from "@/data/landings";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import type { CapillaryProfile } from "./lp/capillary-choice-art";
 import { ValuationWizard } from "./lp/valuation-wizard";
 
 export function AgendaSheet({
   open,
+  capillaryProfile,
   tratamientoInicial,
   tratamientoId,
   necesidadId,
@@ -19,6 +21,7 @@ export function AgendaSheet({
   onClose,
 }: {
   open: boolean;
+  capillaryProfile: CapillaryProfile;
   tratamientoInicial?: string;
   tratamientoId?: string;
   necesidadId?: string;
@@ -80,6 +83,7 @@ export function AgendaSheet({
         <ValuationWizard
           key={`${path}:${origin?.id ?? ""}:${needId}`}
           frame="dialog"
+          capillaryProfile={capillaryProfile}
           preview={preview}
           needId={needId}
           path={path}

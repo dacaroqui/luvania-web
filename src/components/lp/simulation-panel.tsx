@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type Mous
 
 import { captureHairEdit } from "@/lib/simulation/generative";
 import { CompareSlider } from "./compare-slider";
+import { useAgenda } from "../providers";
 
 const initialPoint = { x: 0.5, y: 0.16 };
 const previewSize = 540;
@@ -48,8 +49,8 @@ export function SimulationPanel({
   const pose = useRef<HairPose | null>(null);
   const segmenter = useRef<HairSegmenter | null>(null);
   const segmentation = useRef<{ source: HairMask; density: DensityMask; pose: HairPose | null } | null>(null);
-  const selectedStyle = useRef<DensityStyle>("masculino");
-  const [style, setStyle] = useState<DensityStyle>("masculino");
+  const { capillaryStyle: style, setCapillaryStyle } = useAgenda();
+  const selectedStyle = useRef<DensityStyle>(style);
   const [maskStatus, setMaskStatus] = useState<"loading" | "ready" | "empty" | "error">("loading");
 
   function updateMask(source: HairMask | null) {
@@ -328,7 +329,7 @@ export function SimulationPanel({
 
   function chooseStyle(next: DensityStyle) {
     selectedStyle.current = next;
-    setStyle(next);
+    setCapillaryStyle(next);
     const mask = segmentation.current;
     if (mask) mask.density = prepareDensityMask(mask.source, next);
     const image = sourcePhoto.current;
@@ -458,12 +459,14 @@ export function SimulationPanel({
   return (
     <div id="como-te-verias" className="hair-mirror">
       <div className="hair-mirror-toolbar">
-        <div className="hair-style-picker" role="group" aria-label="Zona del cabello para comparar">
+        <div className="hair-style-picker" role="group" aria-label="Perfil para comparar">
           <button type="button" disabled={aiPending || generated} aria-pressed={style === "masculino"} onClick={() => chooseStyle("masculino")}>
-            {showPersonalSimulation ? "Masculino" : "Entradas"}
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13c-1-6 2-9 7-9s8 3 7 9M7 12q1 7 5 7t5-7M6 11l4-3 7 3" /></svg>
+            Soy hombre
           </button>
           <button type="button" disabled={aiPending || generated} aria-pressed={style === "femenino"} onClick={() => chooseStyle("femenino")}>
-            {showPersonalSimulation ? "Femenino" : "Parte superior"}
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12q0 7 4 7t4-7M6 18c0-6-1-14 6-14s6 8 6 14M7 11q3-1 5-4 2 3 5 4" /></svg>
+            Soy mujer
           </button>
         </div>
         {showPersonalSimulation ? (
