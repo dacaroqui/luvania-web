@@ -1,3 +1,4 @@
+import { BruxismComparisonArt } from "./bruxism-comparison-art";
 import { interestComparisons } from "@/data/landings/interest-comparisons";
 import type { DensityStyle } from "@/lib/simulation/provider";
 
@@ -6,6 +7,8 @@ export function InterestComparisonFrame({ slug, style, side }: {
   style: DensityStyle;
   side: "antes" | "despues";
 }) {
+  if (slug === "bruxismo") return <BruxismComparisonArt style={style} relaxed={side === "despues"} />;
+
   const comparison = interestComparisons[slug];
   if (!comparison) return null;
 

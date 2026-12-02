@@ -11,6 +11,7 @@ import { submitCrmLead, type CrmAnswer } from "@/lib/crm-lead";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { InterestComparisonFrame } from "./interest-comparison-frame";
+import { InterestAreaPhoto, hasInterestAreaPhotos } from "./interest-area-photo";
 import { InterestAreaArt } from "./interest-area-art";
 import { AppointmentCalendar } from "./appointment-calendar";
 import { preferredHours, upcomingBranchDays } from "@/lib/agenda/branch-hours";
@@ -113,8 +114,18 @@ export function ValuationWizard({
   onClose?: () => void;
 }) {
   const agenda = useMemo(() => createMockAgenda(preview), [preview]);
+  const isCapillaryDialog = frame === "dialog" && path.replace(/\/$/, "") === `/lp/${caidaLanding.slug}`;
+  const isGuidedFlow = (isCapillaryDialog && needId === caidaLanding.needId) || Boolean(interest);
+  const provided = questions.length ? questions : caidaLanding.questions;
+  const bank = [...provided];
+  for (const question of interest ? [] : caidaLanding.questions) {
+    if (!bank.some((item) => item.id === question.id)) bank.push(question);
+  }
+  const byId = (id: string) => bank.find((item) => item.id === id);
+  const guidedQuestions = [[byId("zona"), byId("desde-cuando")], [CAPILLARY_BEFORE, byId("cuando")]]
+    .flatMap((group, step) => group.flatMap((question) => question && question.choices.length > 1 ? [{ step, question }] : []));
   const scrollArea = useRef<HTMLDivElement>(null);
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(() => isGuidedFlow ? guidedQuestions[0]?.step ?? 2 : 0);
   const [questionIndex, setQuestionIndex] = useState(0);
   const profile = capillaryProfile;
   const heading = useRef<HTMLHeadingElement>(null);
@@ -137,8 +148,6 @@ export function ValuationWizard({
   const [slots, setSlots] = useState<AgendaSlot[]>([]);
   const [day, setDay] = useState<string | null>(null);
   const [preferredTime, setPreferredTime] = useState<string | null>(null);
-  const isCapillaryDialog = frame === "dialog" && path.replace(/\/$/, "") === `/lp/${caidaLanding.slug}`;
-  const isGuidedFlow = (isCapillaryDialog && needId === caidaLanding.needId) || Boolean(interest);
   const [slot, setSlot] = useState<AgendaSlot | null>(null);
   const [meetState, setMeetState] = useState<"loading" | "ready" | "unavailable">("loading");
   const [meetSlots, setMeetSlots] = useState<AgendaSlot[]>([]);
@@ -189,13 +198,11 @@ export function ValuationWizard({
     return () => { live = false; };
   }, [agenda, isGuidedFlow, meetSlots, modality, sede, step]);
 
-  const provided = questions.length ? questions : caidaLanding.questions;
-  const bank = [...provided];
-  for (const question of interest ? [] : caidaLanding.questions) {
-    if (!bank.some((item) => item.id === question.id)) bank.push(question);
-  }
-  const byId = (id: string) => bank.find((item) => item.id === id);
-  const answerOf = (id: string) => answers[id] ?? empty();
+  const answerOf = (id: string): Answer => {
+    const question = byId(id);
+    if (question?.choices.length === 1) return { opciones: [question.choices[0].label], texto: "" };
+    return answers[id] ?? empty();
+  };
   const chooseOne = (question: LandingQuestion, label: string) => {
     setAnswers({ ...answers, [question.id]: { ...answerOf(question.id), opciones: [label] } });
     setErrors((current) => ({ ...current, [question.id]: "" }));
@@ -350,7 +357,7 @@ export function ValuationWizard({
           id: needId,
           principal: true,
           respuestas: [
-            ...shared.map((question) => pack(question, answers[question.id])),
+            ...shared.map((question) => pack(question, answerOf(question.id))),
             ...(otra.trim() ? [{ id: "otra", pregunta: "Otra necesidad", opciones: [], texto: otra.trim() }] : []),
           ],
         },
@@ -423,18 +430,18 @@ export function ValuationWizard({
     ["Horario", appointmentPreference ? `${appointmentPreference.fecha}${preferredTime ? ` a las ${preferredTime}` : ""} · por confirmar` : slot ? `${slot.dayLabel} ${slot.label}${preview && modality !== "virtual" ? " · ejemplo, sin confirmar" : " · hora Colombia"}` : preview ? "" : "Te confirmaremos la disponibilidad"],
   ].filter(([, value]) => value);
 
-  const guidedQuestion = !isGuidedFlow ? undefined
-    : step === 0 ? [byId("zona"), byId("desde-cuando")][questionIndex]
-    : step === 1 ? [CAPILLARY_BEFORE, byId("cuando")][questionIndex] : undefined;
+  const guidedQuestion = isGuidedFlow && step < 2 ? guidedQuestions[questionIndex]?.question : undefined;
+  const densityStyle = profile === "mujer" ? "femenino" : "masculino";
+  const hasAreaPhotos = Boolean(interest && hasInterestAreaPhotos(interest.slug));
   const portrait = !interest && step < 2 ? capillaryProfiles.find((item) => item.id === profile)?.image : undefined;
   const selectedZones = byId("zona")?.choices.filter((zone) => answerOf("zona").opciones.includes(zone.label)) ?? [];
   const [lastZone, setLastZone] = useState<string>();
   const illustratedZone = selectedZones.find((zone) => zone.id === lastZone) ?? selectedZones.at(-1);
   const progress = isGuidedFlow
-    ? [questionIndex + 1, questionIndex + 3, appointmentDetails ? 6 : 5, 7][step]
+    ? step < 2 ? questionIndex + 1 : guidedQuestions.length + (step === 3 ? 3 : appointmentDetails ? 2 : 1)
     : step + 1;
   const guidedBooking = isGuidedFlow && step === 2 && appointmentDetails;
-  const totalSteps = isGuidedFlow ? 7 : STEPS.length;
+  const totalSteps = isGuidedFlow ? guidedQuestions.length + 3 : STEPS.length;
   const title = phase === "recibida" ? (meetUrl ? "Valoración confirmada" : "Solicitud recibida")
     : !interest && guidedQuestion?.id === "zona" ? "¿En qué zona notas el cambio?"
     : !interest && guidedQuestion?.id === "desde-cuando" ? "¿Desde cuándo notas la caída?"
@@ -446,12 +453,6 @@ export function ValuationWizard({
   function focusHeading() {
     if (scrollArea.current) scrollArea.current.scrollTop = 0;
     requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
-  }
-
-  function changeQuestion(index: number) {
-    setQuestionIndex(index);
-    setErrors({});
-    focusHeading();
   }
 
   function changeBookingView(view: typeof bookingView) {
@@ -469,14 +470,15 @@ export function ValuationWizard({
       setAppointmentDetails(false);
       setErrors({});
       if (isGuidedFlow) focusHeading();
-    } else if (isGuidedFlow && step < 2 && questionIndex > 0) {
-      changeQuestion(questionIndex - 1);
+    } else if (isGuidedFlow && step <= 2) {
+      const previous = step === 2 ? guidedQuestions.length - 1 : questionIndex - 1;
+      if (guidedQuestions[previous]) go(guidedQuestions[previous].step, previous);
     } else if (isGuidedFlow && step === 3) {
       setStep(2);
       setAppointmentDetails(true);
       changeBookingView("hora");
     } else {
-      go(step - 1, isGuidedFlow ? 1 : 0);
+      go(step - 1);
     }
   }
 
@@ -485,8 +487,9 @@ export function ValuationWizard({
       setErrors({ [guidedQuestion.id]: "Selecciona una opción para continuar." });
       return;
     }
-    if (isGuidedFlow && step < 2 && questionIndex === 0) {
-      changeQuestion(questionIndex + 1);
+    if (guidedQuestion) {
+      const next = guidedQuestions[questionIndex + 1];
+      if (next?.step === step || validate(step)) go(next?.step ?? 2, questionIndex + 1);
       return;
     }
     if (step === 2 && !appointmentDetails) {
@@ -517,6 +520,9 @@ export function ValuationWizard({
     && (Boolean(guidedQuestion) || (step === 2 && !appointmentDetails));
   const questionHeading = (
     <div className={guidedBooking ? "vx-heading vx-booking-heading" : "vx-heading"}>
+      {interest && guidedQuestion && (guidedQuestion.id !== "zona" || !hasAreaPhotos) ? (
+        <div className="vx-question-portrait"><InterestComparisonFrame slug={interest.slug} style={densityStyle} side="antes" /></div>
+      ) : null}
       <h3 className="display" id="vx-question" ref={heading} tabIndex={-1}>{title}</h3>
     </div>
   );
@@ -527,7 +533,9 @@ export function ValuationWizard({
         <aside className="vx-clinician" aria-label={interest ? interest.interest : "Quién te atiende"}>
           <div className="vx-clinician-photo" data-zone={portrait && illustratedZone?.id}>
             {interest ? (
-              <InterestComparisonFrame slug={interest.slug} style={profile === "mujer" ? "femenino" : "masculino"} side="antes" />
+              guidedQuestion?.id === "zona" && illustratedZone && hasAreaPhotos
+                ? <InterestAreaPhoto slug={interest.slug} area={illustratedZone.id} style={densityStyle} />
+                : <InterestComparisonFrame slug={interest.slug} style={densityStyle} side="antes" />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={portrait ?? "/images/valoracion-capilar-ilustrativa.webp"} width={portrait ? 750 : 720}
@@ -647,7 +655,7 @@ export function ValuationWizard({
             <p className="vx-question-help">Puedes seleccionar más de una opción.{privateInterest ? " Los detalles se conversan en consulta." : ""}</p>
           </div>
         ) : null}
-        <div className="vx-cards vx-capillary-options">
+        <div className={`vx-cards vx-capillary-options${isZone && hasAreaPhotos ? " vx-area-photo-options" : ""}`}>
           {question.choices.map(({ id, label }) => {
             const on = selected.includes(label);
             return (
@@ -656,7 +664,9 @@ export function ValuationWizard({
                   if (isZone) { toggleMany(question, label); setLastZone(id); }
                   else chooseOne(question, label);
                 }}>
-                {isZone ? (interest ? <InterestAreaArt slug={interest.slug} area={id} /> : <CapillaryZoneArt zone={id} profile={profile} />) : <ExperienceIcon id={id} />}
+                {isZone && interest && hasAreaPhotos ? <InterestAreaPhoto slug={interest.slug} area={id} style={densityStyle} />
+                  : isZone ? (interest ? <InterestAreaArt slug={interest.slug} area={id} /> : <CapillaryZoneArt zone={id} profile={profile} />)
+                  : <ExperienceIcon id={id} />}
                 <span>{id === "no-se" ? uncertainLabel : experienceLabels[id] ?? label}</span>
                 {on ? <i aria-hidden="true">✓</i> : null}
               </button>
@@ -932,6 +942,7 @@ export function ValuationWizard({
   }
 
   function renderOneField({ question, visual = false }: { question: LandingQuestion; visual?: boolean }) {
+    if (question.choices.length === 1) return null;
     const current = answerOf(question.id).opciones[0];
     return (
       <fieldset className="vx-field" aria-describedby={errors[question.id] ? `${question.id}-error` : undefined}>
@@ -951,6 +962,7 @@ export function ValuationWizard({
   }
 
   function renderManyField({ question }: { question: LandingQuestion }) {
+    if (question.choices.length === 1) return null;
     const current = answerOf(question.id);
     return (
       <fieldset className="vx-field">
