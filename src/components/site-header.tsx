@@ -17,7 +17,7 @@ const specialties = especialidades.map((item) => ({ href: `/especialidades/${ite
 
 export function SiteHeader() {
   const pathname = usePathname();
-  if (pathname === "/lp/caida-del-cabello") return null;
+  if (pathname.startsWith("/lp/")) return null;
   return <PrimaryHeader pathname={pathname} />;
 }
 

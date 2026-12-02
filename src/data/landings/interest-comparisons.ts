@@ -1,9 +1,13 @@
 const comparisons = [
-  { sheet: "rostro", rows: ["lineas-de-expresion", "ojeras", "flacidez-facial", "definicion-de-labios"] },
-  { sheet: "perfil", rows: ["perfilamiento-mandibular", "papada", "arrugas-y-flacidez-en-el-cuello", "proyeccion-de-menton"] },
-  { sheet: "piel", rows: ["escote", "manos", "flacidez-y-reduccion-de-grasa-en-brazos", "grasa-abdominal"] },
-  { sheet: "cuerpo", rows: ["grasa-en-espalda", "flacidez-y-levantamiento-de-gluteos", "flacidez-y-reduccion-de-grasa-en-piernas", "hiperhidrosis"] },
+  { sheet: "rostro", rows: ["lineas-de-expresion", null, null, null] },
+  { sheet: "perfil", rows: ["perfilamiento-mandibular", null, "arrugas-y-flacidez-en-el-cuello", null] },
+  { sheet: "piel", rows: ["escote", "manos", null, null] },
+  { sheet: "cuerpo", rows: [null, null, null, "hiperhidrosis"] },
   { sheet: "consulta", rows: [null, "rejuvenecimiento-intimo", "detoxificacion"] },
+  { sheet: "contorno-perfil", rows: ["papada", "proyeccion-de-menton"] },
+  { sheet: "detalle-rostro", rows: ["ojeras", "definicion-de-labios", "flacidez-facial"] },
+  { sheet: "contorno-torso", rows: ["flacidez-y-reduccion-de-grasa-en-brazos", "grasa-abdominal", "grasa-en-espalda"] },
+  { sheet: "contorno-piernas", rows: ["flacidez-y-levantamiento-de-gluteos", "flacidez-y-reduccion-de-grasa-en-piernas"] },
   { sheet: "bruxismo", rows: ["bruxismo"], tileWidth: 768, tileHeight: 512 },
 ];
 
