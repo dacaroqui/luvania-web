@@ -5,6 +5,7 @@ import { paintDensity, prepareDensityMask, readPhoto, type DensityMask, type Den
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 
 import { captureHairEdit } from "@/lib/simulation/generative";
+import { ProfileSwitch } from "./profile-switch";
 import { CompareSlider } from "./compare-slider";
 import { useAgenda } from "../providers";
 
@@ -459,16 +460,7 @@ export function SimulationPanel({
   return (
     <div id="como-te-verias" className="hair-mirror">
       <div className="hair-mirror-toolbar">
-        <div className="hair-style-picker" role="group" aria-label="Perfil para comparar">
-          <button type="button" disabled={aiPending || generated} aria-pressed={style === "masculino"} onClick={() => chooseStyle("masculino")}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13c-1-6 2-9 7-9s8 3 7 9M7 12q1 7 5 7t5-7M6 11l4-3 7 3" /></svg>
-            Soy hombre
-          </button>
-          <button type="button" disabled={aiPending || generated} aria-pressed={style === "femenino"} onClick={() => chooseStyle("femenino")}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12q0 7 4 7t4-7M6 18c0-6-1-14 6-14s6 8 6 14M7 11q3-1 5-4 2 3 5 4" /></svg>
-            Soy mujer
-          </button>
-        </div>
+        <ProfileSwitch style={style} onChange={chooseStyle} disabled={aiPending || generated} />
         {showPersonalSimulation ? (
           <div className="hair-mirror-actions">
             <button className="btn-coral" type="button" aria-controls="espejo-capilar" aria-expanded={opened} onClick={opened ? close : openCamera}>

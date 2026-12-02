@@ -10,6 +10,7 @@ import { agendaLink } from "@/lib/whatsapp";
 import { submitCrmLead, type CrmAnswer } from "@/lib/crm-lead";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { InterestComparisonFrame } from "./interest-comparison-frame";
 import { AppointmentCalendar } from "./appointment-calendar";
 import { preferredHours, upcomingBranchDays } from "@/lib/agenda/branch-hours";
 import { site } from "@/data/site";
@@ -501,9 +502,13 @@ export function ValuationWizard({
       {isGuidedFlow ? (
         <aside className="vx-clinician" aria-label={interest ? interest.interest : "Quién te atiende"}>
           <div className="vx-clinician-photo" data-zone={portrait && illustratedZone?.id}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={interest?.image ?? portrait ?? "/images/valoracion-capilar-ilustrativa.webp"} width={portrait ? 750 : 720}
-              height={portrait ? 750 : 1080} alt="" decoding="async" />
+            {interest ? (
+              <InterestComparisonFrame slug={interest.slug} style={profile === "mujer" ? "femenino" : "masculino"} side="antes" />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={portrait ?? "/images/valoracion-capilar-ilustrativa.webp"} width={portrait ? 750 : 720}
+                height={portrait ? 750 : 1080} alt="" decoding="async" />
+            )}
             {interest && illustratedZone && guidedQuestion?.id === "zona" ? (
               <div className="vx-photo-zone"><span>{illustratedZone.label}</span></div>
             ) : portrait && illustratedZone && guidedQuestion?.id === "zona" ? (
