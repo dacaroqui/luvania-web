@@ -11,6 +11,7 @@ import { submitCrmLead, type CrmAnswer } from "@/lib/crm-lead";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { InterestComparisonFrame } from "./interest-comparison-frame";
+import { InterestAreaArt } from "./interest-area-art";
 import { AppointmentCalendar } from "./appointment-calendar";
 import { preferredHours, upcomingBranchDays } from "@/lib/agenda/branch-hours";
 import { site } from "@/data/site";
@@ -118,6 +119,7 @@ export function ValuationWizard({
   const profile = capillaryProfile;
   const heading = useRef<HTMLHeadingElement>(null);
   const [appointmentDetails, setAppointmentDetails] = useState(false);
+  const [bookingView, setBookingView] = useState<"sede" | "fecha" | "hora">("sede");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [patient, setPatient] = useState({ nombre: "", celular: "", email: "" });
   const [consent, setConsent] = useState(false);
@@ -431,12 +433,14 @@ export function ValuationWizard({
   const progress = isGuidedFlow
     ? [questionIndex + 1, questionIndex + 3, appointmentDetails ? 6 : 5, 7][step]
     : step + 1;
+  const guidedBooking = isGuidedFlow && step === 2 && appointmentDetails;
   const totalSteps = isGuidedFlow ? 7 : STEPS.length;
   const title = phase === "recibida" ? (meetUrl ? "Valoración confirmada" : "Solicitud recibida")
     : !interest && guidedQuestion?.id === "zona" ? "¿En qué zona notas el cambio?"
     : !interest && guidedQuestion?.id === "desde-cuando" ? "¿Desde cuándo notas la caída?"
     : guidedQuestion ? guidedQuestion.prompt
-    : step === 2 && appointmentDetails ? (isGuidedFlow ? (needsSede ? "¿En qué sede te gustaría atenderte?" : "¿Qué horario te funciona?") : "Elige los detalles de tu cita")
+    : guidedBooking ? { sede: "Elige tu sede", fecha: "Elige una fecha", hora: "Elige una hora" }[bookingView]
+    : step === 2 && appointmentDetails ? "Elige los detalles de tu cita"
     : STEPS[step].title;
 
   function focusHeading() {
@@ -450,8 +454,18 @@ export function ValuationWizard({
     focusHeading();
   }
 
+  function changeBookingView(view: typeof bookingView) {
+    setBookingView(view);
+    setErrors({});
+    focusHeading();
+  }
+
   function back() {
-    if (step === 2 && appointmentDetails) {
+    if (guidedBooking && bookingView === "hora") {
+      changeBookingView("fecha");
+    } else if (guidedBooking && bookingView === "fecha" && needsSede) {
+      changeBookingView("sede");
+    } else if (step === 2 && appointmentDetails) {
       setAppointmentDetails(false);
       setErrors({});
       if (isGuidedFlow) focusHeading();
@@ -460,8 +474,7 @@ export function ValuationWizard({
     } else if (isGuidedFlow && step === 3) {
       setStep(2);
       setAppointmentDetails(true);
-      setErrors({});
-      focusHeading();
+      changeBookingView("hora");
     } else {
       go(step - 1, isGuidedFlow ? 1 : 0);
     }
@@ -483,7 +496,18 @@ export function ValuationWizard({
       }
       setErrors({});
       setAppointmentDetails(true);
-      if (isGuidedFlow) focusHeading();
+      if (isGuidedFlow) changeBookingView(needsSede ? "sede" : "fecha");
+      return;
+    }
+    if (guidedBooking && bookingView === "sede") {
+      if (branch) changeBookingView("fecha");
+      else setErrors({ sede: "Elige una sede." });
+      return;
+    }
+    if (guidedBooking && bookingView === "fecha") {
+      if (day && (branch ? branchDays : days).includes(day)) changeBookingView("hora");
+      else setErrors({ horario: modality === "virtual" && meetState === "unavailable"
+        ? "Puedes llamar a Luvania o elegir la valoración presencial." : "Elige una fecha para ver los horarios." });
       return;
     }
     if (validate(step)) go(step + 1);
@@ -492,7 +516,7 @@ export function ValuationWizard({
   const centerStep = isGuidedFlow && phase === "form"
     && (Boolean(guidedQuestion) || (step === 2 && !appointmentDetails));
   const questionHeading = (
-    <div className="vx-heading">
+    <div className={guidedBooking ? "vx-heading vx-booking-heading" : "vx-heading"}>
       <h3 className="display" id="vx-question" ref={heading} tabIndex={-1}>{title}</h3>
     </div>
   );
@@ -510,7 +534,7 @@ export function ValuationWizard({
                 height={portrait ? 750 : 1080} alt="" decoding="async" />
             )}
             {interest && illustratedZone && guidedQuestion?.id === "zona" ? (
-              <div className="vx-photo-zone"><span>{illustratedZone.label}</span></div>
+              <div className="vx-photo-zone"><InterestAreaArt slug={interest.slug} area={illustratedZone.id} /><span>{illustratedZone.label}</span></div>
             ) : portrait && illustratedZone && guidedQuestion?.id === "zona" ? (
               <div className="vx-photo-zone"><CapillaryZoneArt zone={illustratedZone.id} profile={profile} /><span>{illustratedZone.label}</span></div>
             ) : null}
@@ -586,7 +610,7 @@ export function ValuationWizard({
                 className="btn-coral"
                 onClick={advance}
               >
-                Continuar
+                {guidedBooking && bookingView === "sede" ? "Ver calendario" : guidedBooking && bookingView === "fecha" ? "Ver horarios" : "Continuar"}
               </button>
             ) : (
               <button type="button" className="btn-coral" disabled={pending} onClick={finish}>
@@ -632,7 +656,7 @@ export function ValuationWizard({
                   if (isZone) { toggleMany(question, label); setLastZone(id); }
                   else chooseOne(question, label);
                 }}>
-                {isZone && !interest ? <CapillaryZoneArt zone={id} profile={profile} /> : <ExperienceIcon id={isZone ? "area" : id} />}
+                {isZone ? (interest ? <InterestAreaArt slug={interest.slug} area={id} /> : <CapillaryZoneArt zone={id} profile={profile} />) : <ExperienceIcon id={id} />}
                 <span>{id === "no-se" ? uncertainLabel : experienceLabels[id] ?? label}</span>
                 {on ? <i aria-hidden="true">✓</i> : null}
               </button>
@@ -747,9 +771,9 @@ export function ValuationWizard({
     if (isGuidedFlow) {
       return (
         <>
-          {needsSede ? (
+          {bookingView === "sede" ? (
             <fieldset className="vx-field">
-              <legend>Sede</legend>
+              <legend>Sedes en Bogotá</legend>
               <div className="vx-chips">
                 {sedes.map((item) => (
                   <button key={item.slug} type="button" className={sede === item.slug ? "is-on" : ""}
@@ -763,19 +787,25 @@ export function ValuationWizard({
               {renderFieldError({ id: "sede" })}
             </fieldset>
           ) : null}
-          {branch ? (
+          {branch && bookingView !== "sede" ? (
             <>
-              <p className="vx-question-help">La fecha y la hora son preferencias. La sede confirmará tu cita.</p>
-              <AppointmentCalendar key={branch.slug} preferred dates={branchDays} day={day}
-                onDay={(value) => { setDay(value); setPreferredTime(null); setErrors({}); }}
+              <p className="vx-question-help"><strong>{branch.name}</strong> · La sede confirmará tu cita.</p>
+              <AppointmentCalendar key={branch.slug} view={bookingView} preferred dates={branchDays} day={day}
+                onDay={(value) => {
+                  if (day !== value) { setDay(value); setPreferredTime(null); }
+                  changeBookingView("hora");
+                }}
                 times={branchTimes.map((hour) => ({ id: hour, label: hour }))}
                 time={preferredTime} onTime={(value) => { setPreferredTime(value); setErrors({}); }} />
             </>
           ) : null}
-          {modality === "virtual" ? (
+          {modality === "virtual" && bookingView !== "sede" ? (
             meetState === "loading" ? <p role="status">Consultando horarios…</p> : days.length ? (
-              <AppointmentCalendar key="meet" dates={days} day={day}
-                onDay={(value) => { setDay(value); setSlot(null); setErrors({}); }}
+              <AppointmentCalendar key="meet" view={bookingView} dates={days} day={day}
+                onDay={(value) => {
+                  if (day !== value) { setDay(value); setSlot(null); }
+                  changeBookingView("hora");
+                }}
                 times={slots.filter((item) => item.day === day)}
                 time={slot?.id} onTime={(id) => {
                   setSlot(slots.find((item) => item.id === id && item.day === day) ?? null);
@@ -957,7 +987,6 @@ const experienceIcons: Record<string, string> = {
   meses: "M5 6h14v14H5zM8 4v4m8-4v4M5 10h14m2 4h4m2 0h4m-10 3h4",
   ano: "M5 6h14v14H5zM8 4v4m8-4v4M5 10h14m3 6 3 2 5-5",
   "no-se": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-2.5-12a2.5 2.5 0 1 1 3 2.5l-.5 1.5m0 3h.01",
-  area: "M9 12h6m-3-3v6m0 5a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z",
   "todo-antes": "M5 6h3m3 0h8M5 12h3m3 0h8M5 18h3m3 0h8",
   "primera": "M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z",
   "cabina": "M4 19V7l8-4 8 4v12M3 19h18M10 19v-5h4v5",

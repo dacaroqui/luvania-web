@@ -63,7 +63,6 @@ export function InterestLandingView({ interest, treatment }: { interest: Interes
               <details key={q} className="ficha-faq"><summary>{q}</summary><p>{a}</p></details>
             ))}
           </div>
-          {interest.source ? <p className="lp-capillary-faq-source"><a href={interest.source}>Consultar fuente clínica</a></p> : null}
         </section>
         {treatment ? <p className="lp-ficha-link"><Link href={`/tratamientos/${treatment.slug}`}>Ver la ficha de {treatment.name}</Link></p> : null}
       </div>

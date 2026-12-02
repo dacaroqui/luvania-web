@@ -245,9 +245,9 @@ export function LandingView({
               </div>
               {capillaryHero ? (
                 <p className="lp-capillary-faq-source">
-                  <a href="https://www.aad.org/public/diseases/hair-loss/treatment/diagnosis-treat">
-                    Leer sobre la caída del cabello en la Academia Americana de Dermatología
-                  </a>
+                  <Link href="/blog/como-preparar-tu-valoracion-estetica">
+                    Cómo preparar tu valoración estética · Blog Luvania
+                  </Link>
                 </p>
               ) : null}
             </section>
