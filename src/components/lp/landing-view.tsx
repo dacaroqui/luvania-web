@@ -2,6 +2,7 @@ import { BookButton } from "@/components/book-button";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { LogoLockup } from "@/components/logo-lockup";
 import { OfferCard, isPublishedOffer } from "@/components/offer-card";
+import { capillaryFaqs, capillaryOverview } from "@/data/landings/caida-del-cabello";
 import { getGuide } from "@/data/guides";
 import type { Landing } from "@/data/landings/types";
 import { offerIsExpired, offers } from "@/data/offers";
@@ -19,25 +20,6 @@ function patientCopy(value: string | undefined) {
     .map((part) => part.trim())
     .filter((part) => part && !/enlace |hair-loss|hair loss|nombre visible|menú viejo|menú antiguo/i.test(part))
     .join(" ");
-}
-
-function ShortCopy({ text }: { text: string }) {
-  const copy = text.replace(/\s+/g, " ").trim();
-  const words = copy.split(" ");
-  if (words.length <= 26) return <p>{text}</p>;
-  const preview = words.slice(0, 23).join(" ");
-  const end = Array.from(preview.matchAll(/[.!?](?=\s|$)/g)).at(-1)?.index;
-  const split = end !== undefined && end >= 45 ? end + 1 : preview.length;
-
-  return (
-    <>
-      <p>{copy.slice(0, split)}{split === preview.length && !/[.!?]$/.test(preview) ? "…" : ""}</p>
-      <details className="lp-hair-more">
-        <summary>Leer más</summary>
-        <p>{copy.slice(split).trim()}</p>
-      </details>
-    </>
-  );
 }
 
 function Mark({ path }: { path: string }) {
@@ -59,15 +41,12 @@ export function LandingView({
 }) {
   const queEs = patientCopy(treatment?.queEs);
   const capillaryHero = landing.slug === "caida-del-cabello";
-  const audience = patientCopy(treatment?.paraQuien);
-  const paraQuien = capillaryHero
-    ? audience.replace("más cabello en la almohada o una raya más amplia", "más pelo en la almohada o menos volumen en la parte superior")
-    : audience;
+  const paraQuien = patientCopy(treatment?.paraQuien);
   const duracion = patientCopy(treatment?.duracion);
   const summary = patientCopy(treatment?.summary);
   const intro = landing.heroIntro || queEs || summary;
   const beneficios = (treatment?.beneficios ?? []).map((item) => patientCopy(item)).filter(Boolean);
-  const faqs = (treatment?.faqs ?? [])
+  const faqs = capillaryHero ? capillaryFaqs : (treatment?.faqs ?? [])
     .map((faq) => ({ q: patientCopy(faq.q), a: patientCopy(faq.a) }))
     .filter((faq) => faq.q && faq.a);
   const guide = treatment ? getGuide(treatment.slug) : undefined;
@@ -166,26 +145,19 @@ export function LandingView({
         <ResultadosReales withMirror={landing.simulation} showPersonalSimulation={showPersonalSimulation} />
       ) : null}
 
-      {landing.simulation && treatment ? (
-        <section className="lp-hair-overview" aria-label="Conoce el tratamiento capilar">
-          <div className="lp-hair-facts">
-            {queEs ? <section id="que-es"><h2 className="display">Qué es</h2><ShortCopy text={queEs} /></section> : null}
-            {beneficios.length ? (
-              <section id="beneficios">
-                <h2 className="display">Beneficios</h2>
-                <ul className="lp-benefits">{beneficios.slice(0, 2).map((item) => <li key={item}><ShortCopy text={item} /></li>)}</ul>
-                {beneficios.length > 2 ? <details className="lp-hair-more"><summary>Más beneficios</summary><ul className="lp-benefits">{beneficios.slice(2).map((item) => <li key={item}>{item}</li>)}</ul></details> : null}
+      {capillaryHero && treatment ? (
+        <section className="lp-hair-overview lp-capillary-overview" aria-labelledby="valoracion-capilar-detalle">
+          <h2 id="valoracion-capilar-detalle" className="display">Así es tu valoración capilar</h2>
+          <div className="lp-capillary-cards">
+            {capillaryOverview.map(({ id, title, text, icon }) => (
+              <section key={id} id={id} className="lp-capillary-card">
+                <span className="lp-capillary-card-icon"><Mark path={icon} /></span>
+                <h3 className="display">{title}</h3>
+                <p>{text}</p>
               </section>
-            ) : null}
-            {paraQuien ? (
-              <section id="para-quien">
-                <h2 className="display">Para quién</h2>
-                <ShortCopy text={paraQuien} />
-                {duracion ? <details className="lp-hair-more"><summary>Duración</summary><p>{duracion}</p></details> : null}
-              </section>
-            ) : null}
+            ))}
           </div>
-          <div className="lp-hair-book">
+          <div className="lp-capillary-overview-cta">
             <BookButton {...booking}>Agendar valoración</BookButton>
           </div>
         </section>
@@ -258,7 +230,7 @@ export function LandingView({
             </section>
           ) : null}
           {faqs.length ? (
-            <section id="preguntas" className="ficha-block">
+            <section id="preguntas" className={capillaryHero ? "ficha-block lp-capillary-faq" : "ficha-block"}>
               <h2 className="display">Preguntas frecuentes</h2>
               <div className="ficha-faqs">
                 {faqs.map((faq) => (
@@ -268,6 +240,13 @@ export function LandingView({
                   </details>
                 ))}
               </div>
+              {capillaryHero ? (
+                <p className="lp-capillary-faq-source">
+                  <a href="https://www.aad.org/public/diseases/hair-loss/treatment/diagnosis-treat">
+                    Leer sobre la caída del cabello en la Academia Americana de Dermatología
+                  </a>
+                </p>
+              ) : null}
             </section>
           ) : null}
           <p className="lp-ficha-link">
