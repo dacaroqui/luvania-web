@@ -3,7 +3,7 @@
 import { catalog } from "@/data/catalog";
 import caidaLanding from "@/data/landings/caida-del-cabello";
 import { needById } from "@/data/taxonomy";
-import type { ExtraNeed, LandingQuestion } from "@/data/landings/types";
+import type { ExtraNeed, InterestLanding, LandingQuestion } from "@/data/landings/types";
 import { needPages } from "@/lib/hubs";
 import { createMockAgenda, type AgendaSlot } from "@/lib/agenda/provider";
 import { agendaLink } from "@/lib/whatsapp";
@@ -84,6 +84,7 @@ export function ValuationWizard({
   needId,
   path,
   questions,
+  interest,
   extras,
   sedes,
   frame = "page",
@@ -98,6 +99,7 @@ export function ValuationWizard({
   needId: string;
   path: string;
   questions: LandingQuestion[];
+  interest?: InterestLanding;
   extras: ExtraNeed[];
   sedes: Sede[];
   frame?: "page" | "dialog";
@@ -133,7 +135,7 @@ export function ValuationWizard({
   const [day, setDay] = useState<string | null>(null);
   const [preferredTime, setPreferredTime] = useState<string | null>(null);
   const isCapillaryDialog = frame === "dialog" && path.replace(/\/$/, "") === `/lp/${caidaLanding.slug}`;
-  const isCapillaryFlow = isCapillaryDialog && needId === caidaLanding.needId;
+  const isGuidedFlow = (isCapillaryDialog && needId === caidaLanding.needId) || Boolean(interest);
   const [slot, setSlot] = useState<AgendaSlot | null>(null);
   const [meetState, setMeetState] = useState<"loading" | "ready" | "unavailable">("loading");
   const [meetSlots, setMeetSlots] = useState<AgendaSlot[]>([]);
@@ -176,17 +178,17 @@ export function ValuationWizard({
     function showSlots(next: AgendaSlot[]) {
       if (!live) return;
       setSlots(next);
-      setDay((current) => next.some((item) => item.day === current) ? current : isCapillaryFlow ? null : next[0]?.day ?? null);
+      setDay((current) => next.some((item) => item.day === current) ? current : isGuidedFlow ? null : next[0]?.day ?? null);
       setSlot((current) => next.find((item) => item.id === current?.id) ?? null);
     }
     if (modality === "virtual") showSlots(meetSlots);
-    else if (!isCapillaryFlow) void agenda.getSlots({ modality, sede, days: 5 }).then(showSlots);
+    else if (!isGuidedFlow) void agenda.getSlots({ modality, sede, days: 5 }).then(showSlots);
     return () => { live = false; };
-  }, [agenda, isCapillaryFlow, meetSlots, modality, sede, step]);
+  }, [agenda, isGuidedFlow, meetSlots, modality, sede, step]);
 
   const provided = questions.length ? questions : caidaLanding.questions;
   const bank = [...provided];
-  for (const question of caidaLanding.questions) {
+  for (const question of interest ? [] : caidaLanding.questions) {
     if (!bank.some((item) => item.id === question.id)) bank.push(question);
   }
   const byId = (id: string) => bank.find((item) => item.id === id);
@@ -197,23 +199,28 @@ export function ValuationWizard({
   };
   const toggleMany = (question: LandingQuestion, label: string) => {
     const current = answerOf(question.id);
+    const selectAll = interest && question.id === "zona" ? question.choices.find((choice) => choice.label.startsWith("Todas "))?.label : undefined;
     const opciones = current.opciones.includes(label)
       ? current.opciones.filter((item) => item !== label)
-      : [...current.opciones, label];
+      : label === selectAll ? [label]
+      : [...current.opciones.filter((item) => item !== selectAll), label];
     setAnswers({ ...answers, [question.id]: { ...current, opciones } });
     setErrors((currentErrors) => ({ ...currentErrors, [question.id]: "" }));
   };
 
   const availableModalities = modalities.filter(({ id }) =>
-    id === "presencial" || isCapillaryDialog || modality === "virtual" || (meetState === "ready" && meetSlots.length > 0),
+    id === "presencial" || isGuidedFlow || modality === "virtual" || (meetState === "ready" && meetSlots.length > 0),
   );
   const needsSede = modality === "presencial";
   const wantsSlot = modality !== null;
   const branch = needsSede ? sedes.find((item) => item.slug === sede) : undefined;
-  const branchDays = useMemo(() => branch && isCapillaryFlow ? upcomingBranchDays(branch.hours) : [], [branch, isCapillaryFlow]);
+  const branchDays = useMemo(() => branch && isGuidedFlow ? upcomingBranchDays(branch.hours) : [], [branch, isGuidedFlow]);
   const branchTimes = branch && day ? preferredHours(branch.hours, day) : [];
-  const appointmentPreference = isCapillaryFlow && branch && day
+  const appointmentPreference = isGuidedFlow && branch && day
     ? { fecha: day, ...(preferredTime ? { hora: preferredTime } : {}) } : null;
+  const selectedAreas = answerOf("zona").opciones;
+  const privateInterest = interest?.slug === "rejuvenecimiento-intimo" || interest?.slug === "detoxificacion";
+  const sharedAreas = interest && !privateInterest ? selectedAreas : [];
   const hairDetail = picked.includes("caida-cabello") || answerOf("zona-general").opciones.includes("Cabello");
   const days = [...new Set(slots.map((item) => item.day))];
   const guidedHair = needId === "caida-cabello" && picked.includes(needId);
@@ -225,9 +232,10 @@ export function ValuationWizard({
   function validate(index: number) {
     const next: Record<string, string> = {};
     if (index === 0) {
-      if (!origin && picked.length === 0 && !otra.trim()) next.mejorar = "Elige al menos una necesidad.";
+      if (interest && !selectedAreas.length) next.zona = "Elige al menos un área.";
+      if (!interest && !origin && picked.length === 0 && !otra.trim()) next.mejorar = "Elige al menos una necesidad.";
       if (picked.includes("otra") && !otra.trim()) next.otra = "Cuéntanos esa otra necesidad.";
-      if (!guidedHair && !answerOf("zona-general").opciones.length) next[ZONA.id] = "Elige una zona.";
+      if (!interest && !guidedHair && !answerOf("zona-general").opciones.length) next[ZONA.id] = "Elige una zona.";
       if (hairDetail && byId("zona") && !answerOf("zona").opciones.length) next.zona = "Elige la zona del cuero.";
       if (!answerOf("desde-cuando").opciones.length) next["desde-cuando"] = "Elige hace cuánto lo notas.";
     }
@@ -239,8 +247,8 @@ export function ValuationWizard({
       if (!modality) next.modalidad = "Elige cómo quieres la valoración.";
       if (modality === "virtual" && (meetState !== "ready" || !slot)) next.horario = "Elige un horario disponible para continuar.";
       if (needsSede && !branch) next.sede = "Elige una sede.";
-      if (isCapillaryFlow && branch && (!day || !branchDays.includes(day))) next.horario = "Selecciona una fecha.";
-      else if (isCapillaryFlow && branchTimes.length && !branchTimes.includes(preferredTime ?? "")) next.horario = "Selecciona una hora.";
+      if (isGuidedFlow && branch && (!day || !branchDays.includes(day))) next.horario = "Selecciona una fecha.";
+      else if (isGuidedFlow && branchTimes.length && !branchTimes.includes(preferredTime ?? "")) next.horario = "Selecciona una hora.";
       if (modality === "virtual" && meetState === "unavailable") next.horario = "Puedes llamar a Luvania o elegir la valoración presencial.";
     }
     if (index === 3) {
@@ -263,7 +271,7 @@ export function ValuationWizard({
     setStep(nextStep);
     setQuestionIndex(nextQuestion);
     setErrors({});
-    if (isCapillaryFlow) focusHeading();
+    if (isGuidedFlow) focusHeading();
   }
 
   function pack(question: LandingQuestion, value: Answer | undefined): CrmAnswer {
@@ -326,9 +334,9 @@ export function ValuationWizard({
         reserved = null;
       }
     }
-    const shared = [ZONA, ANTES, ...bank].filter((question, index, list) => list.findIndex((item) => item.id === question.id) === index);
+    const shared = (interest ? [CAPILLARY_BEFORE, ...bank] : [ZONA, ANTES, ...bank]).filter((question, index, list) => list.findIndex((item) => item.id === question.id) === index);
     const confirmed = Boolean(reserved && !reserved.startsWith("ejemplo-"));
-    const crm = submitCrmLead({
+    const crm = !privateInterest && submitCrmLead({
       paciente: { nombre: patient.nombre.trim(), celular: patient.celular.trim(), email: patient.email.trim() || null },
       fuente: { utm_source: utm.source, utm_campaign: utm.campaign, path },
       necesidad: needId,
@@ -365,7 +373,8 @@ export function ValuationWizard({
           nombre: patient.nombre.trim(),
           celular: patient.celular.trim(),
           sede: chosen.slug,
-          tratamiento: origin?.name || needId,
+          tratamiento: origin?.name || interest?.interest || needId,
+          ...(sharedAreas.length ? { areas: sharedAreas } : {}),
           promo: promo ?? "",
           ...(appointmentPreference ? { preferencia: appointmentPreference } : {}),
           consentimiento: true,
@@ -382,9 +391,10 @@ export function ValuationWizard({
         agendaLink({
           sede: chosen.name,
           whatsapp: chosen.whatsapp,
-          tratamiento: `${origin?.name || "una valoración"}. Me llamo ${patient.nombre.trim()}. Celular ${patient.celular.trim()}`,
+          tratamiento: `${origin?.name || interest?.interest || "una valoración"}. Me llamo ${patient.nombre.trim()}. Celular ${patient.celular.trim()}`,
           url: window.location.href,
           preferencia: appointmentPreference,
+          areas: sharedAreas,
         }),
         "_blank",
         "noopener,noreferrer",
@@ -393,7 +403,7 @@ export function ValuationWizard({
       setPending(false);
     }
     setNote(
-      crm.ok
+      crm && crm.ok
         ? "Quedó en la consola de este navegador. No se envió a un servicio."
         : "El envío al CRM aún no está conectado. No guardamos estos datos.",
     );
@@ -401,8 +411,8 @@ export function ValuationWizard({
   }
 
   const summary = [
-    ["Necesidad", cards.filter((item) => picked.includes(item.slug)).map((item) => item.name).concat(otra.trim() ? [otra.trim()] : []).join(", ")],
-    ["Zona", answerOf("zona-general").opciones.join(", ")],
+    ["Necesidad", interest?.interest ?? cards.filter((item) => picked.includes(item.slug)).map((item) => item.name).concat(otra.trim() ? [otra.trim()] : []).join(", ")],
+    ["Zona", (interest ? selectedAreas : answerOf("zona-general").opciones).join(", ")],
     ["Preferencias", [answerOf("antes").opciones[0], answerOf("cuando").opciones[0]].filter(Boolean).join(" · ")],
     ["Sede", sedes.find((item) => item.slug === sede)?.name ?? ""],
     ["Modalidad", modalities.find((item) => item.id === modality)?.title ?? ""],
@@ -410,22 +420,22 @@ export function ValuationWizard({
     ["Horario", appointmentPreference ? `${appointmentPreference.fecha}${preferredTime ? ` a las ${preferredTime}` : ""} · por confirmar` : slot ? `${slot.dayLabel} ${slot.label}${preview && modality !== "virtual" ? " · ejemplo, sin confirmar" : " · hora Colombia"}` : preview ? "" : "Te confirmaremos la disponibilidad"],
   ].filter(([, value]) => value);
 
-  const capillaryQuestion = !isCapillaryFlow ? undefined
+  const guidedQuestion = !isGuidedFlow ? undefined
     : step === 0 ? [byId("zona"), byId("desde-cuando")][questionIndex]
     : step === 1 ? [CAPILLARY_BEFORE, byId("cuando")][questionIndex] : undefined;
-  const portrait = step < 2 ? capillaryProfiles.find((item) => item.id === profile)?.image : undefined;
+  const portrait = !interest && step < 2 ? capillaryProfiles.find((item) => item.id === profile)?.image : undefined;
   const selectedZones = byId("zona")?.choices.filter((zone) => answerOf("zona").opciones.includes(zone.label)) ?? [];
   const [lastZone, setLastZone] = useState<string>();
   const illustratedZone = selectedZones.find((zone) => zone.id === lastZone) ?? selectedZones.at(-1);
-  const progress = isCapillaryFlow
+  const progress = isGuidedFlow
     ? [questionIndex + 1, questionIndex + 3, appointmentDetails ? 6 : 5, 7][step]
     : step + 1;
-  const totalSteps = isCapillaryFlow ? 7 : STEPS.length;
+  const totalSteps = isGuidedFlow ? 7 : STEPS.length;
   const title = phase === "recibida" ? (meetUrl ? "Valoración confirmada" : "Solicitud recibida")
-    : capillaryQuestion?.id === "zona" ? "¿En qué zona notas el cambio?"
-    : capillaryQuestion?.id === "desde-cuando" ? "¿Desde cuándo notas la caída?"
-    : capillaryQuestion ? capillaryQuestion.prompt
-    : step === 2 && appointmentDetails ? (isCapillaryFlow ? (needsSede ? "¿En qué sede te gustaría atenderte?" : "¿Qué horario te funciona?") : "Elige los detalles de tu cita")
+    : !interest && guidedQuestion?.id === "zona" ? "¿En qué zona notas el cambio?"
+    : !interest && guidedQuestion?.id === "desde-cuando" ? "¿Desde cuándo notas la caída?"
+    : guidedQuestion ? guidedQuestion.prompt
+    : step === 2 && appointmentDetails ? (isGuidedFlow ? (needsSede ? "¿En qué sede te gustaría atenderte?" : "¿Qué horario te funciona?") : "Elige los detalles de tu cita")
     : STEPS[step].title;
 
   function focusHeading() {
@@ -443,25 +453,25 @@ export function ValuationWizard({
     if (step === 2 && appointmentDetails) {
       setAppointmentDetails(false);
       setErrors({});
-      if (isCapillaryFlow) focusHeading();
-    } else if (isCapillaryFlow && step < 2 && questionIndex > 0) {
+      if (isGuidedFlow) focusHeading();
+    } else if (isGuidedFlow && step < 2 && questionIndex > 0) {
       changeQuestion(questionIndex - 1);
-    } else if (isCapillaryFlow && step === 3) {
+    } else if (isGuidedFlow && step === 3) {
       setStep(2);
       setAppointmentDetails(true);
       setErrors({});
       focusHeading();
     } else {
-      go(step - 1, isCapillaryFlow ? 1 : 0);
+      go(step - 1, isGuidedFlow ? 1 : 0);
     }
   }
 
   function advance() {
-    if (capillaryQuestion && !answerOf(capillaryQuestion.id).opciones.length) {
-      setErrors({ [capillaryQuestion.id]: "Selecciona una opción para continuar." });
+    if (guidedQuestion && !answerOf(guidedQuestion.id).opciones.length) {
+      setErrors({ [guidedQuestion.id]: "Selecciona una opción para continuar." });
       return;
     }
-    if (isCapillaryFlow && step < 2 && questionIndex === 0) {
+    if (isGuidedFlow && step < 2 && questionIndex === 0) {
       changeQuestion(questionIndex + 1);
       return;
     }
@@ -472,14 +482,14 @@ export function ValuationWizard({
       }
       setErrors({});
       setAppointmentDetails(true);
-      if (isCapillaryFlow) focusHeading();
+      if (isGuidedFlow) focusHeading();
       return;
     }
     if (validate(step)) go(step + 1);
   }
 
-  const centerStep = isCapillaryFlow && phase === "form"
-    && (Boolean(capillaryQuestion) || (step === 2 && !appointmentDetails));
+  const centerStep = isGuidedFlow && phase === "form"
+    && (Boolean(guidedQuestion) || (step === 2 && !appointmentDetails));
   const questionHeading = (
     <div className="vx-heading">
       <h3 className="display" id="vx-question" ref={heading} tabIndex={-1}>{title}</h3>
@@ -487,21 +497,23 @@ export function ValuationWizard({
   );
 
   const shell = (
-    <div className={`vx ${frame === "dialog" ? "is-dialog" : ""}${isCapillaryDialog ? " vx-capillary-dialog" : ""}`}>
-      {isCapillaryDialog ? (
-        <aside className="vx-clinician" aria-label="Quién te atiende">
+    <div className={`vx ${frame === "dialog" ? "is-dialog" : ""}${isGuidedFlow ? " vx-capillary-dialog" : ""}`}>
+      {isGuidedFlow ? (
+        <aside className="vx-clinician" aria-label={interest ? interest.interest : "Quién te atiende"}>
           <div className="vx-clinician-photo" data-zone={portrait && illustratedZone?.id}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={portrait ?? "/images/valoracion-capilar-ilustrativa.webp"} width={portrait ? 750 : 720}
+            <img src={interest?.image ?? portrait ?? "/images/valoracion-capilar-ilustrativa.webp"} width={portrait ? 750 : 720}
               height={portrait ? 750 : 1080} alt="" decoding="async" />
-            {portrait && illustratedZone && capillaryQuestion?.id === "zona" ? (
+            {interest && illustratedZone && guidedQuestion?.id === "zona" ? (
+              <div className="vx-photo-zone"><span>{illustratedZone.label}</span></div>
+            ) : portrait && illustratedZone && guidedQuestion?.id === "zona" ? (
               <div className="vx-photo-zone"><CapillaryZoneArt zone={illustratedZone.id} profile={profile} /><span>{illustratedZone.label}</span></div>
             ) : null}
           </div>
           <div className="vx-clinician-copy">
-            <p>Valoración capilar</p>
-            <strong className="display">{portrait ? "Referencia capilar" : "Equipo Luvania"}</strong>
-            {portrait ? null : <span>Profesional por confirmar</span>}
+            <p>{interest ? "Valoración personalizada" : "Valoración capilar"}</p>
+            <strong className="display">{interest?.interest ?? (portrait ? "Referencia capilar" : "Equipo Luvania")}</strong>
+            {interest || portrait ? null : <span>Profesional por confirmar</span>}
             <small>Imagen ilustrativa</small>
           </div>
         </aside>
@@ -545,9 +557,9 @@ export function ValuationWizard({
               </div>
             ) : (
               <div className="vx-step" key={progress}>
-                {capillaryQuestion ? renderCapillaryQuestion(capillaryQuestion) : null}
-                {step === 0 && !isCapillaryFlow ? renderStepOne() : null}
-                {step === 1 && !isCapillaryFlow ? renderStepTwo() : null}
+                {guidedQuestion ? renderGuidedQuestion(guidedQuestion) : null}
+                {step === 0 && !isGuidedFlow ? renderStepOne() : null}
+                {step === 1 && !isGuidedFlow ? renderStepTwo() : null}
                 {step === 2 ? renderStepThree() : null}
                 {step === 3 ? renderStepFour() : null}
               </div>
@@ -591,31 +603,31 @@ export function ValuationWizard({
     );
   }
 
-  function renderCapillaryQuestion(question: LandingQuestion) {
+  function renderGuidedQuestion(question: LandingQuestion) {
     const isZone = question.id === "zona";
     const selected = answerOf(question.id).opciones;
-    const uncertainLabel = profile === "mujer" ? "No estoy segura" : profile === "hombre" ? "No estoy seguro" : "No lo sé";
+    const uncertainLabel = interest ? "No lo sé" : profile === "mujer" ? "No estoy segura" : profile === "hombre" ? "No estoy seguro" : "No lo sé";
     return (
       <fieldset className="vx-field" aria-labelledby="vx-question">
         {isZone ? (
           <div className="vx-zone-intro">
-            {portrait ? (
+            {!interest && portrait ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img className="vx-zone-portrait" src={portrait} alt="" width={48} height={48} />
             ) : null}
-            <p className="vx-question-help">Puedes seleccionar más de una opción.</p>
+            <p className="vx-question-help">Puedes seleccionar más de una opción.{privateInterest ? " Los detalles se conversan en consulta." : ""}</p>
           </div>
         ) : null}
         <div className="vx-cards vx-capillary-options">
           {question.choices.map(({ id, label }) => {
             const on = selected.includes(label);
             return (
-              <button key={id} type="button" className={on ? "is-on" : ""} aria-pressed={on}
+              <button key={id} type="button" className={`${on ? "is-on" : ""}${interest && isZone ? " vx-interest-area" : ""}`} aria-pressed={on}
                 onClick={() => {
                   if (isZone) { toggleMany(question, label); setLastZone(id); }
                   else chooseOne(question, label);
                 }}>
-                {isZone ? <CapillaryZoneArt zone={id} profile={profile} /> : <ExperienceIcon id={id} />}
+                {isZone && !interest ? <CapillaryZoneArt zone={id} profile={profile} /> : <ExperienceIcon id={isZone ? "area" : id} />}
                 <span>{id === "no-se" ? uncertainLabel : experienceLabels[id] ?? label}</span>
                 {on ? <i aria-hidden="true">✓</i> : null}
               </button>
@@ -712,14 +724,14 @@ export function ValuationWizard({
                   setModality(id);
                   setErrors({});
                 }}>
-                {isCapillaryDialog ? (
+                {isGuidedFlow ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={capillaryModalityPhotos[id].src} alt="" decoding="async" />
+                  <img src={interest && id === "presencial" ? "/images/blog/preparar-valoracion.webp" : capillaryModalityPhotos[id].src} alt="" decoding="async" />
                 ) : (
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg>
                 )}
                 <strong>{title}</strong>
-                <span>{isCapillaryDialog ? capillaryModalityPhotos[id].description : description}</span>
+                <span>{isGuidedFlow ? capillaryModalityPhotos[id].description : description}</span>
               </button>
             ))}
           </div>
@@ -727,7 +739,7 @@ export function ValuationWizard({
         </>
       );
     }
-    if (isCapillaryFlow) {
+    if (isGuidedFlow) {
       return (
         <>
           {needsSede ? (
@@ -812,7 +824,7 @@ export function ValuationWizard({
           </fieldset>
         ) : null}
         {modality !== "virtual" && wantsSlot && (!needsSede || sede) ? (
-          preview && slots.length && !isCapillaryFlow ? (
+          preview && slots.length && !isGuidedFlow ? (
             <div>
               <span className="lp-badge">Horarios de ejemplo (opcional)</span>
               <div className="vx-chips">
@@ -870,7 +882,7 @@ export function ValuationWizard({
         <label className="vx-check">
           <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
           <span>
-            Autorizo el tratamiento de mis datos para que Luvania me contacte sobre esta valoración, según la{" "}
+            Autorizo a Luvania a usar los datos del formulario para gestionar esta solicitud de valoración, según la{" "}
             <Link href="/politicas/datos-personales">política de datos</Link>.
           </span>
         </label>
@@ -940,6 +952,7 @@ const experienceIcons: Record<string, string> = {
   meses: "M5 6h14v14H5zM8 4v4m8-4v4M5 10h14m2 4h4m2 0h4m-10 3h4",
   ano: "M5 6h14v14H5zM8 4v4m8-4v4M5 10h14m3 6 3 2 5-5",
   "no-se": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-2.5-12a2.5 2.5 0 1 1 3 2.5l-.5 1.5m0 3h.01",
+  area: "M9 12h6m-3-3v6m0 5a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z",
   "todo-antes": "M5 6h3m3 0h8M5 12h3m3 0h8M5 18h3m3 0h8",
   "primera": "M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z",
   "cabina": "M4 19V7l8-4 8 4v12M3 19h18M10 19v-5h4v5",
