@@ -264,3 +264,20 @@
     gap: 1rem;
   }
 }
+
+.vx-question-content { display: contents; }
+
+.vx.is-dialog .vx-scroll-centered {
+  display: flex;
+  flex-direction: column;
+  padding-block: clamp(.85rem, 3dvh, 1.5rem);
+}
+
+.vx-scroll-centered .vx-question-content {
+  display: grid;
+  flex: none;
+  gap: clamp(.75rem, 2dvh, 1.25rem);
+  margin-block: auto;
+}
+
+.vx.is-dialog .vx-scroll-centered .vx-heading { padding: 0; }

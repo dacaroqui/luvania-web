@@ -478,6 +478,14 @@ export function ValuationWizard({
     if (validate(step)) go(step + 1);
   }
 
+  const centerStep = isCapillaryFlow && phase === "form"
+    && (Boolean(capillaryQuestion) || (step === 2 && !appointmentDetails));
+  const questionHeading = (
+    <div className="vx-heading">
+      <h3 className="display" id="vx-question" ref={heading} tabIndex={-1}>{title}</h3>
+    </div>
+  );
+
   const shell = (
     <div className={`vx ${frame === "dialog" ? "is-dialog" : ""}${isCapillaryDialog ? " vx-capillary-dialog" : ""}`}>
       {isCapillaryDialog ? (
@@ -517,33 +525,34 @@ export function ValuationWizard({
             <span key={index} className={index < progress ? "is-done" : ""} />
           ))}
         </div>
-        <div className="vx-heading">
-          <h3 className="display" id="vx-question" ref={heading} tabIndex={-1}>{title}</h3>
-        </div>
-        <div className={frame === "dialog" ? "vx-scroll" : "vx-scroll thin-scroll"} ref={scrollArea}>
-          {phase === "recibida" ? (
-            <div className="vx-step">
-              <ul className="vx-summary">
-                {summary.map(([label, value]) => (
-                  <li key={label}>
-                    <span>{label}</span>
-                    <strong>{value}</strong>
-                  </li>
-                ))}
-              </ul>
-              {meetUrl ? (
-                <a className="btn-coral" href={meetUrl} target="_blank" rel="noreferrer">Entrar a Google Meet</a>
-              ) : <p>{note || "Siguiente paso: te escribimos al celular que dejaste para acordar la sede y la hora."}</p>}
-            </div>
-          ) : (
-            <div className="vx-step" key={progress}>
-              {capillaryQuestion ? renderCapillaryQuestion(capillaryQuestion) : null}
-              {step === 0 && !isCapillaryFlow ? renderStepOne() : null}
-              {step === 1 && !isCapillaryFlow ? renderStepTwo() : null}
-              {step === 2 ? renderStepThree() : null}
-              {step === 3 ? renderStepFour() : null}
-            </div>
-          )}
+        {!centerStep ? questionHeading : null}
+        <div className={`vx-scroll${frame !== "dialog" ? " thin-scroll" : ""}${centerStep ? " vx-scroll-centered" : ""}`} ref={scrollArea}>
+          <div className="vx-question-content">
+            {centerStep ? questionHeading : null}
+            {phase === "recibida" ? (
+              <div className="vx-step">
+                <ul className="vx-summary">
+                  {summary.map(([label, value]) => (
+                    <li key={label}>
+                      <span>{label}</span>
+                      <strong>{value}</strong>
+                    </li>
+                  ))}
+                </ul>
+                {meetUrl ? (
+                  <a className="btn-coral" href={meetUrl} target="_blank" rel="noreferrer">Entrar a Google Meet</a>
+                ) : <p>{note || "Siguiente paso: te escribimos al celular que dejaste para acordar la sede y la hora."}</p>}
+              </div>
+            ) : (
+              <div className="vx-step" key={progress}>
+                {capillaryQuestion ? renderCapillaryQuestion(capillaryQuestion) : null}
+                {step === 0 && !isCapillaryFlow ? renderStepOne() : null}
+                {step === 1 && !isCapillaryFlow ? renderStepTwo() : null}
+                {step === 2 ? renderStepThree() : null}
+                {step === 3 ? renderStepFour() : null}
+              </div>
+            )}
+          </div>
         </div>
         {phase === "form" ? (
           <div className="vx-nav">
