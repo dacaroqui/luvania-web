@@ -12,7 +12,7 @@ export function InterestVisual({ interest }: { interest: InterestLanding }) {
   const consultation = interestComparisons[interest.slug]?.sheet === "consulta";
   const bruxism = interest.slug === "bruxismo";
   const caption = bruxism
-    ? "Ilustración del músculo de la mandíbula al apretar y al relajar. No representa un resultado de tratamiento."
+    ? "Ilustración de la mandíbula al apretar y al sonreír, con el músculo resaltado en rojo."
     : consultation
       ? "Antes y después de la orientación. Escena ilustrativa de una consulta."
       : interest.slug === "hiperhidrosis"
@@ -27,9 +27,9 @@ export function InterestVisual({ interest }: { interest: InterestLanding }) {
       <CompareSlider
         before={<InterestComparisonFrame slug={interest.slug} style={style} side="antes" />}
         after={<InterestComparisonFrame slug={interest.slug} style={style} side="despues" />}
-        label={bruxism ? "Comparar la mandíbula tensa y relajada" : `Comparar antes y después: ${interest.interest}`}
-        beforeLabel={bruxism ? "Antes · Tensa" : undefined}
-        afterLabel={bruxism ? "Después · Relajada" : undefined}
+        label={bruxism ? "Comparar la mandíbula en tensión y la sonrisa de perfil" : `Comparar antes y después: ${interest.interest}`}
+        beforeLabel={bruxism ? "Antes · Tensión" : undefined}
+        afterLabel={bruxism ? "Después · Sonrisa" : undefined}
         aspectRatio={1.5}
       />
       <figcaption className="lp-hair-caption">Desliza para comparar. {caption}</figcaption>
