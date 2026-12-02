@@ -285,39 +285,11 @@
 .lp-interest-visual { min-width: 0; margin: 0; }
 .lp-interest-visual .compare { height: auto; border-radius: 1.4rem; background: #e9d4c3; }
 .lp-interest-visual .compare-full { position: relative; }
-.lp-interest-visual img.lp-interest-image { object-fit: cover; object-position: center; }
-.lp-interest-visual .lp-interest-image.is-labeled { filter: brightness(.75); }
-.lp-interest-area-label {
-  position: absolute;
-  inset: auto .85rem .85rem auto;
-  max-width: min(62%, 24rem);
-  padding: .5rem .75rem;
-  border-radius: .6rem;
-  background: #fffaf2;
-  color: #573c30;
-  font-size: clamp(.75rem, 1.6vw, .95rem);
-  font-weight: 700;
-}
-.lp-interest-selector {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .35rem;
-  min-height: 3.5rem;
-  margin-bottom: .55rem;
-}
-.lp-interest-selector button {
-  min-height: 2.15rem;
-  padding: .32rem .62rem;
-  border: 1px solid #d7bfb0;
-  border-radius: 999px;
-  background: #fff9f0;
-  color: #4d372f;
-  font-size: .79rem;
-  line-height: 1.25;
-}
-.lp-interest-selector button[aria-pressed="true"] { background: #f7e2d4; border-color: #aa604b; }
-.lp-interest-selector button:focus-visible { outline: 2px solid #8d3d2c; outline-offset: 2px; }
+.lp-interest-visual.lp-hair-stage { width: 100%; margin: 0; }
+.lp-interest-visual .hair-mirror-toolbar { margin-bottom: .55rem; }
+.lp-interest-frame { display: block; width: 100%; height: 100%; overflow: hidden; }
+.lp-interest-visual .compare-layer > .lp-interest-frame,
+.vx-clinician-photo > .lp-interest-frame { position: absolute; inset: 0; }
 .lp-interest .ficha-hero-copy h1 { font-size: clamp(2.5rem, 5.15vw, 4.85rem); }
 .vx .vx-capillary-options button.vx-interest-area { min-height: 4.75rem; }
 .vx-interest-area i { font-style: normal; }

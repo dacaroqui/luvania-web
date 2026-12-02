@@ -1,33 +1,33 @@
 "use client";
 
-import Image from "next/image";
-import { useState } from "react";
+import { interestComparisons } from "@/data/landings/interest-comparisons";
 import type { InterestLanding } from "@/data/landings/types";
+import { useAgenda } from "../providers";
 import { CompareSlider } from "./compare-slider";
+import { InterestComparisonFrame } from "./interest-comparison-frame";
+import { ProfileSwitch } from "./profile-switch";
 
 export function InterestVisual({ interest }: { interest: InterestLanding }) {
-  const [area, setArea] = useState(interest.areas[0]);
-  const photo = (className = "") => (
-    <Image src={interest.image} alt="" fill sizes="(max-width: 879px) 95vw, 55vw"
-      priority className={`lp-interest-image ${className}`} />
-  );
+  const { capillaryStyle: style, setCapillaryStyle } = useAgenda();
+  const consultation = interestComparisons[interest.slug]?.sheet === "consulta";
+  const caption = consultation
+    ? "Antes y después de la orientación. Escena ilustrativa de una consulta."
+    : interest.slug === "hiperhidrosis"
+      ? "Ejemplo ilustrativo de manos húmedas y secas."
+      : "Ejemplo ilustrativo, no es un resultado de tratamiento.";
 
   return (
-    <figure id="como-te-verias" className="lp-interest-visual">
-      <div className="lp-interest-selector" role="group" aria-label="Áreas de interés">
-        {interest.areas.map((item) => (
-          <button key={item} type="button" aria-pressed={area === item} onClick={() => setArea(item)}>{item}</button>
-        ))}
+    <figure id="como-te-verias" className="lp-interest-visual lp-hair-stage">
+      <div className="hair-mirror-toolbar">
+        <ProfileSwitch style={style} onChange={setCapillaryStyle} />
       </div>
       <CompareSlider
-        before={photo()}
-        after={<>{photo("is-labeled")}<span className="lp-interest-area-label">{area}</span></>}
-        label={`Desliza para ver la zona o inquietud seleccionada: ${area}`}
-        beforeLabel="Referencia"
-        afterLabel="Área de interés"
-        aspectRatio={1.55}
+        before={<InterestComparisonFrame slug={interest.slug} style={style} side="antes" />}
+        after={<InterestComparisonFrame slug={interest.slug} style={style} side="despues" />}
+        label={`Comparar antes y después: ${interest.interest}`}
+        aspectRatio={1.5}
       />
-      <figcaption className="lp-hair-caption">Desliza para ver la referencia y el área que seleccionaste. Imagen ilustrativa.</figcaption>
+      <figcaption className="lp-hair-caption">Desliza para comparar. {caption}</figcaption>
     </figure>
   );
 }
