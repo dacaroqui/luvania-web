@@ -88,6 +88,7 @@ export function AgendaSheet({
           needId={needId}
           path={path}
           questions={questions}
+          interest={landing?.needId === needId ? landing.interest : undefined}
           extras={extraNeedsFor(needId)}
           sedes={sedes}
           origin={origin}

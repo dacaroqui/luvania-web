@@ -6,7 +6,22 @@ export type LandingQuestion = {
   choices: LandingChoice[];
 };
 
+export type InterestLanding = {
+  slug: string;
+  interest: string;
+  heroTitle: string;
+  intro: string;
+  areas: string[];
+  image: string;
+  treatmentSlug?: string;
+  review: string;
+  benefit: string;
+  faqs: { q: string; a: string }[];
+  source?: string;
+};
+
 export type Landing = {
+  interest?: InterestLanding;
   slug: string;
   needId: string;
   treatmentSlug?: string;

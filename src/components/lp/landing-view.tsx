@@ -13,6 +13,7 @@ import { clinicalVisible } from "@/lib/review";
 import Link from "next/link";
 import { DoctorPlaceholder } from "./photo-placeholders";
 import { ResultadosReales } from "./resultados";
+import { InterestLandingView } from "./interest-landing-view";
 
 function patientCopy(value: string | undefined) {
   return publicText(value)
@@ -39,6 +40,8 @@ export function LandingView({
   treatment?: Treatment;
   preview: boolean;
 }) {
+  if (landing.interest) return <InterestLandingView interest={landing.interest} treatment={treatment} />;
+
   const queEs = patientCopy(treatment?.queEs);
   const capillaryHero = landing.slug === "caida-del-cabello";
   const paraQuien = patientCopy(treatment?.paraQuien);
