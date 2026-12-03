@@ -4,7 +4,7 @@ import { landingDefaultProfiles } from "@/data/landings/default-profiles";
 import type { AgendaSede } from "@/data/types";
 import { captureUtm, remember, track } from "@/lib/analytics";
 import { usePathname } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { AgendaSheet } from "./agenda-sheet";
 import { CartDrawer } from "./cart-drawer";
 import { CartProvider } from "./cart-store";
@@ -49,6 +49,19 @@ export function Providers({
   if (profileChoice.pathname !== pathname) setProfileChoice({ pathname });
   const capillaryStyle = profileChoice.pathname === pathname ? profileChoice.style ?? initialStyle : initialStyle;
   const setCapillaryStyle = useCallback((style: CapillaryStyle) => setProfileChoice({ pathname, style }), [pathname]);
+  useLayoutEffect(() => {
+    if (!Object.hasOwn(landingDefaultProfiles, pathname)) return;
+    const syncProfile = () => {
+      const { hash } = window.location;
+      if (hash === "#hombre") setCapillaryStyle("masculino");
+      else if (hash === "#mujer") setCapillaryStyle("femenino");
+      else if (!hash) setProfileChoice({ pathname });
+    };
+    syncProfile();
+    window.addEventListener("hashchange", syncProfile);
+    return () => window.removeEventListener("hashchange", syncProfile);
+  }, [pathname, setCapillaryStyle]);
+
   const [tratamiento, setTratamiento] = useState<string | undefined>();
   const [tratamientoId, setTratamientoId] = useState<string | undefined>();
   const [necesidad, setNecesidad] = useState<string | undefined>();
