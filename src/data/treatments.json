@@ -157,6 +157,7 @@
   },
   {
     "slug": "drenaje-linfatico",
+    "image": "/tratamientos/drenaje-linfatico.webp",
     "name": "Drenaje linfático",
     "especialidad": "obesidad-y-sobrepeso",
     "zones": [
@@ -208,6 +209,7 @@
   },
   {
     "slug": "lipomax",
+    "image": "/tratamientos/lipomax.webp",
     "name": "Lipomax",
     "especialidad": "obesidad-y-sobrepeso",
     "zones": [
@@ -307,6 +309,7 @@
   },
   {
     "slug": "electroporacion",
+    "image": "/tratamientos/electroporacion.webp",
     "name": "Electroporación",
     "especialidad": "obesidad-y-sobrepeso",
     "zones": [
@@ -698,6 +701,7 @@
   },
   {
     "slug": "bolsas-en-los-ojos",
+    "image": "/tratamientos/bolsas-en-los-ojos.webp",
     "name": "Bolsas en los ojos",
     "especialidad": "estetica-facial",
     "zones": [
@@ -991,6 +995,7 @@
   },
   {
     "slug": "limpieza-facial-profunda",
+    "image": "/tratamientos/limpieza-facial-profunda.webp",
     "name": "Limpieza facial profunda",
     "especialidad": "estetica-facial",
     "zones": [
@@ -1038,6 +1043,7 @@
   },
   {
     "slug": "electroplasma",
+    "image": "/tratamientos/electroplasma.webp",
     "name": "Electroplasma",
     "especialidad": "estetica-facial",
     "zones": [
@@ -1137,6 +1143,7 @@
   },
   {
     "slug": "microdermoabrasion",
+    "image": "/tratamientos/microdermoabrasion.webp",
     "name": "Microdermoabrasión",
     "especialidad": "estetica-facial",
     "zones": [
@@ -1185,6 +1192,7 @@
   },
   {
     "slug": "diatermia",
+    "image": "/tratamientos/diatermia.webp",
     "name": "Diatermia",
     "especialidad": "estetica-facial",
     "zones": [
@@ -1282,6 +1290,7 @@
   },
   {
     "slug": "cromoterapia",
+    "image": "/tratamientos/cromoterapia.webp",
     "name": "Cromoterapia",
     "especialidad": "estetica-facial",
     "zones": [
@@ -1330,6 +1339,7 @@
   },
   {
     "slug": "factores-de-crecimiento",
+    "image": "/tratamientos/factores-de-crecimiento.webp",
     "name": "Factores de crecimiento",
     "especialidad": "estetica-facial",
     "zones": [
@@ -1379,6 +1389,7 @@
   },
   {
     "slug": "collagen-therapy",
+    "image": "/tratamientos/collagen-therapy.webp",
     "name": "Collagen Therapy",
     "especialidad": "estetica-facial",
     "zones": [
@@ -1428,6 +1439,7 @@
   },
   {
     "slug": "peeling-ultrasonico",
+    "image": "/tratamientos/peeling-ultrasonico.webp",
     "name": "Peeling ultrasónico",
     "especialidad": "estetica-facial",
     "zones": [
@@ -1476,6 +1488,7 @@
   },
   {
     "slug": "proface",
+    "image": "/tratamientos/proface.webp",
     "name": "Proface",
     "especialidad": "estetica-facial",
     "zones": [
@@ -1523,6 +1536,7 @@
   },
   {
     "slug": "lipolisis-de-diodo-laser",
+    "image": "/tratamientos/lipolisis-de-diodo-laser.webp",
     "name": "Lipólisis de diodo láser",
     "especialidad": "estetica-corporal",
     "zones": [
@@ -1672,6 +1686,7 @@
   },
   {
     "slug": "rejuvenecimiento-vaginal",
+    "image": "/tratamientos/rejuvenecimiento-vaginal.webp",
     "name": "Rejuvenecimiento íntimo",
     "especialidad": "estetica-corporal",
     "zones": [
@@ -1719,6 +1734,7 @@
   },
   {
     "slug": "detoxificacion",
+    "image": "/tratamientos/detoxificacion.webp",
     "name": "Detoxificación",
     "especialidad": "estetica-corporal",
     "zones": [
@@ -1766,6 +1782,7 @@
   },
   {
     "slug": "moldeo-corporal",
+    "image": "/tratamientos/moldeo-corporal.webp",
     "name": "Moldeo corporal",
     "especialidad": "estetica-corporal",
     "zones": [
@@ -1818,6 +1835,7 @@
   },
   {
     "slug": "corrientes-rusas",
+    "image": "/tratamientos/corrientes-rusas.webp",
     "name": "Corrientes rusas",
     "especialidad": "estetica-corporal",
     "zones": [
@@ -1868,6 +1886,7 @@
   },
   {
     "slug": "detox-therapy",
+    "image": "/tratamientos/detox-therapy.webp",
     "name": "Detox Therapy",
     "especialidad": "estetica-corporal",
     "zones": [
@@ -1916,6 +1935,7 @@
   },
   {
     "slug": "ems-garden-sculpt",
+    "image": "/tratamientos/ems-garden-sculpt.webp",
     "name": "EMS Garden Sculpt",
     "especialidad": "estetica-corporal",
     "zones": [

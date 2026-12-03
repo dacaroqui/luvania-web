@@ -8,11 +8,13 @@ export function TreatmentCard({
   name,
   summary,
   kicker,
+  heading: Heading = "h2",
 }: {
   slug: string;
   name: string;
   summary?: string;
   kicker?: string;
+  heading?: "h2" | "h3";
 }) {
   const text = publicText(summary);
   const image = getTreatment(slug)?.image;
@@ -23,7 +25,7 @@ export function TreatmentCard({
         {kicker ? <span className="catalog-kicker">{kicker}</span> : null}
       </span>
       <span className="catalog-card-copy">
-        <h2 className="display catalog-name">{name}</h2>
+        <Heading className="display catalog-name">{name}</Heading>
         {text ? <span className="catalog-summary">{text}</span> : null}
         <span className="catalog-foot">
           <span className="catalog-price">Ver ficha</span>

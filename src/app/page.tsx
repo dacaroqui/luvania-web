@@ -1,3 +1,4 @@
+import { BrandCarousel } from "@/components/brand-carousel";
 import { BodyMap } from "@/components/body-map";
 import { Encuentra } from "@/components/encuentra";
 import { FlorLuvania } from "@/components/flor-luvania";
@@ -150,6 +151,8 @@ export default function HomePage() {
           </Link>
         </div>
       </section>
+
+      <BrandCarousel />
 
       <Valoracion />
 
