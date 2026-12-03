@@ -222,14 +222,14 @@ export function LandingView({
               <summary>Riesgos y contraindicaciones</summary>
               {guide?.medicalReview === "pendiente" ? <p className="ficha-review-note">Contenido en revisión médica</p> : null}
               <p>{riesgos}</p>
-              <Link href={`/tratamientos/${treatment.slug}/guia`}>Leer la guía</Link>
+              {!capillaryHero ? <Link href={`/tratamientos/${treatment.slug}/guia`}>Leer la guía</Link> : null}
             </details>
           ) : riesgos ? (
             <section id="riesgos" className="ficha-block ficha-card">
               {guide?.medicalReview === "pendiente" ? <p className="ficha-review-note">Contenido en revisión médica</p> : null}
               <h2 className="display">Riesgos y contraindicaciones</h2>
               <p>{riesgos}</p>
-              <Link href={`/tratamientos/${treatment.slug}/guia`}>Leer la guía de {treatment.name}</Link>
+              {!capillaryHero ? <Link href={`/tratamientos/${treatment.slug}/guia`}>Leer la guía de {treatment.name}</Link> : null}
             </section>
           ) : null}
           {faqs.length ? (
@@ -243,18 +243,13 @@ export function LandingView({
                   </details>
                 ))}
               </div>
-              {capillaryHero ? (
-                <p className="lp-capillary-faq-source">
-                  <Link href="/blog/como-preparar-tu-valoracion-estetica">
-                    Cómo preparar tu valoración estética · Blog Luvania
-                  </Link>
-                </p>
-              ) : null}
             </section>
           ) : null}
-          <p className="lp-ficha-link">
-            <Link href={`/tratamientos/${treatment.slug}`}>Ver la ficha de {treatment.name}</Link>
-          </p>
+          {!capillaryHero ? (
+            <p className="lp-ficha-link">
+              <Link href={`/tratamientos/${treatment.slug}`}>Ver la ficha de {treatment.name}</Link>
+            </p>
+          ) : null}
         </div>
       ) : null}
 
