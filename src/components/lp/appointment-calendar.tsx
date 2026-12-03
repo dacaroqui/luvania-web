@@ -5,7 +5,7 @@ const monthFormat = new Intl.DateTimeFormat("es-CO", { month: "long", year: "num
 const dayFormat = new Intl.DateTimeFormat("es-CO", { dateStyle: "full", timeZone: "UTC" });
 const weekdays = ["L", "M", "X", "J", "V", "S", "D"];
 
-export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTime, preferred = false }: {
+export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTime, preferred = false, offerDays = [] }: {
   view: "fecha" | "hora";
   dates: string[];
   day: string | null;
@@ -14,6 +14,7 @@ export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTi
   time?: string | null;
   onTime: (id: string) => void;
   preferred?: boolean;
+  offerDays?: string[];
 }) {
   const [visibleMonth, setVisibleMonth] = useState<string>();
   const months = [...new Set(dates.map((date) => date.slice(0, 7)))].sort();
@@ -39,14 +40,25 @@ export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTi
               <button type="button" aria-label="Mes siguiente" disabled={monthIndex === months.length - 1}
                 onClick={() => setVisibleMonth(months[monthIndex + 1])}>›</button>
             </div>
+            {offerDays.some((date) => date.startsWith(month)) && (
+              <p className="vx-calendar-offer"><strong>20 % de descuento + regalo</strong><span>En las fechas marcadas, al confirmar por WhatsApp.</span></p>
+            )}
             <div className="vx-calendar-days">
               {weekdays.map((label, index) => <span key={index} aria-hidden="true">{label}</span>)}
               {Array.from({ length: offset }, (_, index) => <span key={`empty-${index}`} aria-hidden="true" />)}
               {Array.from({ length: days }, (_, index) => {
                 const number = index + 1;
                 const date = `${month}-${String(number).padStart(2, "0")}`;
-                return <button key={date} type="button" aria-label={dayFormat.format(dateFor(date))}
-                  disabled={!dates.includes(date)} aria-pressed={date === day} onClick={() => onDay(date)}>{number}</button>;
+                const hasOffer = offerDays.includes(date) && dates.includes(date);
+                return (
+                  <button key={date} type="button"
+                    aria-label={dayFormat.format(dateFor(date)) + (hasOffer ? ", 20 % de descuento más regalo" : "")}
+                    disabled={!dates.includes(date)} aria-pressed={date === day}
+                    className={hasOffer ? "vx-calendar-offer-day" : undefined} onClick={() => onDay(date)}>
+                    {number}
+                    {hasOffer && <small aria-hidden="true">−20 %</small>}
+                  </button>
+                );
               })}
             </div>
           </div>
@@ -55,11 +67,11 @@ export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTi
         <fieldset className="vx-field vx-calendar-times">
           <legend>{preferred ? "Hora preferida" : "Horarios disponibles"}</legend>
           <p className="vx-question-help">{selected} · hora de Bogotá</p>
+          {day && offerDays.includes(day) && <p className="vx-calendar-offer"><strong>20 % de descuento + regalo</strong><span>La sede te confirma el horario y la promoción por WhatsApp.</span></p>}
           {times.length ? (
-            <div className="vx-chips">
+            <div className="vx-time-grid">
               {times.map(({ id, label }) => (
-                <button key={id} type="button" className={id === time ? "is-on" : ""}
-                  aria-pressed={id === time} onClick={() => onTime(id)}>{label}</button>
+                <button key={id} type="button" aria-pressed={id === time} onClick={() => onTime(id)}>{label}</button>
               ))}
             </div>
           ) : <p>La sede te confirmará el horario de esa fecha.</p>}

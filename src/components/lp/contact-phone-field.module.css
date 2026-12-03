@@ -1,11 +1,13 @@
 .field {
   display: grid;
   gap: 0.45rem;
+  min-width: 0;
 }
 
 .controls {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
+  align-items: stretch;
   gap: 0.4rem;
 }
 
@@ -42,14 +44,16 @@
 .countryPicker:not([hidden]) {
   display: grid;
   gap: 0.45rem;
-  padding: 0.55rem;
+  padding: 0.45rem;
+  min-width: 0;
   border: 1px solid #eadfce;
   border-radius: 0.85rem;
   background: #fff;
 }
 
 .options {
-  max-height: 12rem;
+  max-height: 9rem;
+  overscroll-behavior: contain;
   overflow-y: auto;
   padding: 0.25rem;
 }

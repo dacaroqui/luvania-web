@@ -109,17 +109,61 @@
 
 .vx-calendar button:disabled { color: #a5978d; cursor: default; }
 .vx-calendar button:focus-visible { outline: 2px solid #8d3d2c; outline-offset: 1px; }
-.vx-calendar-times .vx-chips { gap: .4rem; }
-.vx-calendar-times .vx-chips button { min-width: 3.65rem; }
+.vx-calendar-offer, .vx-contact-reward {
+  display: grid;
+  gap: .15rem;
+  margin: 0 0 .65rem;
+  padding: .6rem .75rem;
+  border-radius: .7rem;
+  background: #f8e5d7;
+  color: #713922;
+  font-size: .875rem;
+  line-height: 1.35;
+}
+
+.vx-calendar-days .vx-calendar-offer-day {
+  align-content: center;
+  gap: .1rem;
+  background: #f8e5d7;
+  color: #713922;
+  line-height: 1;
+}
+
+.vx-calendar-offer-day small { font-size: .66rem; font-weight: 700; white-space: nowrap; }
+
+.vx .vx-contact-form { align-items: start; }
+.vx .vx-contact-form .vx-field { align-content: start; }
+.vx .vx-contact-form input { min-width: 0; }
 
 .vx.is-dialog .vx-booking-heading h3 { font-size: clamp(2rem, 5vw, 3rem); }
 .vx-booking-calendar .vx-calendar { margin-inline: auto; padding: clamp(.35rem, 1.6vw, .7rem); }
-.vx-booking-calendar .vx-calendar-times .vx-chips {
+.vx-time-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr));
-  margin-top: .55rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 5.25rem), 1fr));
+  gap: .5rem;
+  margin-top: .3rem;
 }
-.vx-booking-calendar .vx-calendar-times .vx-chips button { min-height: 2.75rem; }
+
+.vx-time-grid button {
+  min-height: 2.75rem;
+  padding: .4rem .25rem;
+  border: 1px solid #e8d8c9;
+  border-radius: .65rem;
+  background: #fffaf3;
+  text-align: center;
+  font-size: .93rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.vx-time-grid button:hover { background: #fbefe3; }
+.vx-time-grid button[aria-pressed="true"] {
+  border-color: #a0543e;
+  background: #f8e5d7;
+  color: #713922;
+  box-shadow: inset 0 0 0 1px #a0543e;
+}
+.vx-time-grid button:focus-visible { outline: 2px solid #8d3d2c; outline-offset: 2px; }
 @media (max-height: 720px) {
   .vx-booking-calendar .vx-calendar-days button { min-height: 2rem; padding-block: .2rem; }
 }
