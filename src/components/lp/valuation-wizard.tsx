@@ -21,6 +21,7 @@ import { BookingReward } from "./booking-reward";
 import { ContactPhoneField } from "./contact-phone-field";
 import { nextTwoBogotaDays, preferredHours, upcomingBranchDays } from "@/lib/agenda/branch-hours";
 import { site } from "@/data/site";
+import { appointmentPrices } from "@/data/landings/appointment-prices";
 import type { AgendaSede } from "@/data/types";
 import { CloseButton } from "../close-button";
 import { CapillaryZoneArt, capillaryProfiles, type CapillaryProfile } from "./capillary-choice-art";
@@ -164,6 +165,7 @@ export function ValuationWizard({
   const [reservationId, setReservationId] = useState<string | null>(null);
   const [phase, setPhase] = useState<"form" | "recibida">("form");
   const [note, setNote] = useState("");
+  const [whatsappFallback, setWhatsappFallback] = useState("");
   const [pending, setPending] = useState(false);
   const [utm, setUtm] = useState({ source: null as string | null, campaign: null as string | null });
 
@@ -240,6 +242,8 @@ export function ValuationWizard({
       branchDays.includes(date) && preferredHours(branch.hours, date, bookingNow).length > 0)
     : [];
   const bookingOffer = day && offerDays.includes(day) ? "20 % de descuento + regalo" : null;
+  const thanksPath = bookingOffer ? "/lp/gracias?regalo=1" : "/lp/gracias";
+  const programPrice = appointmentPrices[path.replace(/\/$/, "")];
   const appointmentPreference = isGuidedFlow && branch && day
     ? { fecha: day, ...(preferredTime ? { hora: preferredTime } : {}) } : null;
   const selectedAreas = answerOf("zona").opciones;
@@ -348,6 +352,22 @@ export function ValuationWizard({
       if (validate(2) && slot) await finishMeet(slot, phone);
       return;
     }
+    const chosen = sedes.find((item) => item.slug === sede);
+    const handoff = deliverWhatsapp && chosen?.whatsapp
+      ? agendaLink({
+        sede: chosen.name,
+        whatsapp: chosen.whatsapp,
+        tratamiento: origin?.name || interest?.interest || (isCapillaryDialog ? "Caída del cabello" : "Valoración personalizada"),
+        nombre: patient.nombre.trim(),
+        url: window.location.href,
+        preferencia: appointmentPreference,
+        promo: bookingOffer,
+        areas: sharedAreas,
+      })
+      : null;
+    const whatsappTab = handoff ? window.open("", "_blank") : null;
+    if (whatsappTab) whatsappTab.opener = null;
+
     setPending(true);
     setNote("");
     let reserved = reservationId;
@@ -390,8 +410,7 @@ export function ValuationWizard({
       upsell: null,
       pago: { status: "no-disponible", amount: null, currency: "COP" },
     });
-    const chosen = sedes.find((item) => item.slug === sede);
-    if (deliverWhatsapp && chosen?.whatsapp) {
+    if (handoff && chosen) {
       const response = await fetch("/api/leads", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -406,39 +425,27 @@ export function ValuationWizard({
           consentimiento: true,
           website,
         }),
-      });
+      }).catch(() => null);
       setPending(false);
-      if (!response.ok) {
-        const payload = (await response.json().catch(() => null)) as { error?: string } | null;
+      if (!response?.ok) {
+        whatsappTab?.close();
+        const payload = (await response?.json().catch(() => null)) as { error?: string } | null;
         setNote(payload?.error || "No pudimos enviar tus datos. Inténtalo de nuevo.");
         return;
       }
-      window.open(
-        agendaLink({
-          sede: chosen.name,
-          whatsapp: chosen.whatsapp,
-          tratamiento: origin?.name || interest?.interest || (isCapillaryDialog ? "Caída del cabello" : "Valoración personalizada"),
-          nombre: patient.nombre.trim(),
-          url: window.location.href,
-          preferencia: appointmentPreference,
-          promo: bookingOffer,
-          areas: sharedAreas,
-        }),
-        "_blank",
-        "noopener,noreferrer",
-      );
-    } else {
-      setPending(false);
+      if (whatsappTab && !whatsappTab.closed) {
+        whatsappTab.location.replace(handoff);
+        window.location.assign(thanksPath);
+        return;
+      }
+      setWhatsappFallback(handoff);
+      setPhase("recibida");
+      return;
     }
-    setNote(
-      deliverWhatsapp && chosen?.whatsapp
-        ? bookingOffer
-          ? "Confirma tu cita por WhatsApp con la sede para reservar el regalo y aplicar el descuento."
-          : "Confirma la fecha y la hora de tu cita por WhatsApp con la sede."
-        : crm && crm.ok
-        ? "Quedó en la consola de este navegador. No se envió a un servicio."
-        : "El envío al CRM aún no está conectado. No guardamos estos datos.",
-    );
+    setPending(false);
+    setNote(crm && crm.ok
+      ? "Quedó en la consola de este navegador. No se envió a un servicio."
+      : "El envío al CRM aún no está conectado. No guardamos estos datos.");
     setPhase("recibida");
   }
 
@@ -637,6 +644,9 @@ export function ValuationWizard({
                 </ul>
                 {meetUrl ? (
                   <a className="btn-coral" href={meetUrl} target="_blank" rel="noreferrer">Entrar a Google Meet</a>
+                ) : whatsappFallback ? (
+                  <a className="btn-coral" href={whatsappFallback} target="_blank" rel="noopener noreferrer"
+                    onClick={() => window.location.assign(thanksPath)}>Abrir WhatsApp</a>
                 ) : <p>{note || "Siguiente paso: te escribimos al celular que dejaste para acordar la sede y la hora."}</p>}
               </div>
             ) : (
@@ -855,7 +865,7 @@ export function ValuationWizard({
           {branch && bookingView !== "sede" ? (
             <>
               {bookingView === "fecha" && <p className="vx-booking-context"><strong>{branch.name}</strong></p>}
-              <AppointmentCalendar key={branch.slug} view={bookingView} preferred branchName={branch.name} dates={branchDays} day={day} offerDays={offerDays}
+              <AppointmentCalendar key={branch.slug} view={bookingView} preferred branchName={branch.name} dates={branchDays} day={day} offerDays={offerDays} programPrice={programPrice}
                 onDay={(value) => {
                   if (day !== value) { setDay(value); setPreferredTime(null); }
                   changeBookingView("hora");

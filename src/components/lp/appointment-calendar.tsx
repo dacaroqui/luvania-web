@@ -5,9 +5,10 @@ import { BookingReward } from "./booking-reward";
 const monthFormat = new Intl.DateTimeFormat("es-CO", { month: "long", year: "numeric", timeZone: "UTC" });
 const dayFormat = new Intl.DateTimeFormat("es-CO", { dateStyle: "full", timeZone: "UTC" });
 const shortDayFormat = new Intl.DateTimeFormat("es-CO", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+const pesos = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
 const weekdays = ["L", "M", "X", "J", "V", "S", "D"];
 
-export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTime, preferred = false, branchName, offerDays = [] }: {
+export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTime, preferred = false, branchName, offerDays = [], programPrice }: {
   view: "fecha" | "hora";
   dates: string[];
   day: string | null;
@@ -18,6 +19,7 @@ export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTi
   preferred?: boolean;
   branchName?: string;
   offerDays?: string[];
+  programPrice?: { name: string; cash: number; financed?: number };
 }) {
   const [visibleMonth, setVisibleMonth] = useState<string>();
   const months = [...new Set(dates.map((date) => date.slice(0, 7)))].sort();
@@ -66,6 +68,12 @@ export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTi
               })}
             </div>
           </div>
+          {programPrice && (
+            <details className="vx-optional">
+              <summary>Ver precio de referencia del tratamiento</summary>
+              <p className="vx-question-help"><strong>{programPrice.name}</strong> · {pesos.format(programPrice.cash)} de contado{programPrice.financed ? ` · ${pesos.format(programPrice.financed)} financiado` : ""}. La sede confirma el precio y las promociones aplicables.</p>
+            </details>
+          )}
         </fieldset>
       ) : day ? (
         <fieldset className="vx-field vx-calendar-times" aria-label={preferred ? "Hora preferida" : "Horarios disponibles"}>

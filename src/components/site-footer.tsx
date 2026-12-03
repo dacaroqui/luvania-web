@@ -9,7 +9,7 @@ import Link from "next/link";
 
 export function SiteFooter() {
   const pathname = usePathname().replace(/\/$/, "");
-  if (Object.hasOwn(landingDefaultProfiles, pathname)) return null;
+  if (pathname === "/lp/gracias" || Object.hasOwn(landingDefaultProfiles, pathname)) return null;
 
   return (
     <footer className="site-footer relative z-[1] mt-20 border-t border-line bg-ink text-cream">

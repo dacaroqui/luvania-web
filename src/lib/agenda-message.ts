@@ -12,6 +12,10 @@ const appointmentDate = new Intl.DateTimeFormat("es-CO", { dateStyle: "long", ti
 
 export function agendaMessage(input: AgendaMessageInput) {
   const preference = input.preferencia;
+  if (input.nombre && input.promo) {
+    return `Hola, soy ${input.nombre}. Quiero confirmar mi cita de valoración en Luvania.\nQuiero reclamar mi regalo! y aprovechar mi descuento del 20% ¡Gracias!`;
+  }
+
   if (input.nombre) {
     const date = preference && appointmentDate.format(new Date(`${preference.fecha}T12:00:00Z`));
     const when = date && preference?.hora ? `${date}, ${preference.hora} (hora de Bogotá)` : date;
