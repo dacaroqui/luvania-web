@@ -6,14 +6,18 @@ import { needById } from "@/data/taxonomy";
 import type { ExtraNeed, InterestLanding, LandingQuestion } from "@/data/landings/types";
 import { needPages } from "@/lib/hubs";
 import { createMockAgenda, type AgendaSlot } from "@/lib/agenda/provider";
+import { defaultContactCountry, parseContactPhone } from "@/lib/contact-phone";
 import { agendaLink } from "@/lib/whatsapp";
 import { submitCrmLead, type CrmAnswer } from "@/lib/crm-lead";
 import { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
+import type { CountryCode } from "libphonenumber-js";
 import { InterestComparisonFrame } from "./interest-comparison-frame";
 import { InterestAreaPhoto, hasInterestAreaPhotos } from "./interest-area-photo";
 import { InterestAreaArt } from "./interest-area-art";
 import { AppointmentCalendar } from "./appointment-calendar";
+import { ContactPhoneField } from "./contact-phone-field";
 import { preferredHours, upcomingBranchDays } from "@/lib/agenda/branch-hours";
 import { site } from "@/data/site";
 import type { AgendaSede } from "@/data/types";
@@ -73,7 +77,7 @@ const STEPS = [
 ];
 
 const capillaryModalityPhotos = {
-  presencial: { src: "/images/valoracion-capilar-ilustrativa.webp", description: "Visita una sede para la prevaloración." },
+  presencial: { src: "/images/valoracion-presencial.webp", description: "Visita una sede para la prevaloración." },
   virtual: { src: "/images/prevaloracion-capilar-virtual.webp", description: "Conversa con el equipo por videollamada." },
 };
 
@@ -133,6 +137,7 @@ export function ValuationWizard({
   const [bookingView, setBookingView] = useState<"sede" | "fecha" | "hora">("sede");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [patient, setPatient] = useState({ nombre: "", celular: "", email: "" });
+  const [phoneCountry, setPhoneCountry] = useState<CountryCode>(defaultContactCountry);
   const [consent, setConsent] = useState(false);
   const [website, setWebsite] = useState("");
   const primaryNeed = needPages.find((need) => need.slug === needId) ?? needById(needId);
@@ -166,8 +171,10 @@ export function ValuationWizard({
     setUtm({ source: params.get("utm_source"), campaign: params.get("utm_campaign") });
   }, []);
 
+  const shouldLoadMeet = step === 2 && (!isGuidedFlow || (appointmentDetails && modality === "virtual"));
+
   useEffect(() => {
-    if (step !== 2) return;
+    if (!shouldLoadMeet) return;
     const controller = new AbortController();
     setMeetState("loading");
     void fetch("/api/agenda/meet", { signal: controller.signal }).then(async (response) => {
@@ -182,7 +189,7 @@ export function ValuationWizard({
       setMeetSlots([]);
     });
     return () => controller.abort();
-  }, [step]);
+  }, [shouldLoadMeet]);
 
   useEffect(() => {
     if (step !== 2 || !modality) return;
@@ -224,7 +231,7 @@ export function ValuationWizard({
   const needsSede = modality === "presencial";
   const wantsSlot = modality !== null;
   const branch = needsSede ? sedes.find((item) => item.slug === sede) : undefined;
-  const branchDays = useMemo(() => branch && isGuidedFlow ? upcomingBranchDays(branch.hours) : [], [branch, isGuidedFlow]);
+  const branchDays = branch && isGuidedFlow ? upcomingBranchDays(branch.hours, isCapillaryDialog) : [];
   const branchTimes = branch && day ? preferredHours(branch.hours, day) : [];
   const appointmentPreference = isGuidedFlow && branch && day
     ? { fecha: day, ...(preferredTime ? { hora: preferredTime } : {}) } : null;
@@ -239,7 +246,7 @@ export function ValuationWizard({
     cards.unshift({ slug: needId, name: primaryNeed.name, text: "" });
   }
 
-  function validate(index: number) {
+  function validate(index: number, internationalPhone?: string) {
     const next: Record<string, string> = {};
     if (index === 0) {
       if (interest && !selectedAreas.length) next.zona = "Elige al menos un área.";
@@ -263,7 +270,7 @@ export function ValuationWizard({
     }
     if (index === 3) {
       if (patient.nombre.trim().length < 2) next.nombre = "Escribe tu nombre.";
-      if (patient.celular.replace(/\D/g, "").length < 7) next.celular = "Escribe un celular de al menos 7 dígitos.";
+      if (!internationalPhone) next.celular = "Escribe un celular válido con el indicativo de tu país.";
       if (modality === "virtual" && patient.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(patient.email.trim())) next.email = "Revisa el correo o déjalo vacío.";
       if (!consent) next.consentimiento = "Hace falta la autorización para contactarte.";
     }
@@ -280,6 +287,7 @@ export function ValuationWizard({
     setAppointmentDetails(false);
     setStep(nextStep);
     setQuestionIndex(nextQuestion);
+    setNote("");
     setErrors({});
     if (isGuidedFlow) focusHeading();
   }
@@ -289,7 +297,7 @@ export function ValuationWizard({
     return { id: question.id, pregunta: question.prompt, opciones: current.opciones, texto: current.texto.trim() };
   }
 
-  async function finishMeet(selected: AgendaSlot) {
+  async function finishMeet(selected: AgendaSlot, phone: string) {
     if (bookingInFlight.current) return;
     bookingInFlight.current = true;
     setPending(true);
@@ -302,7 +310,7 @@ export function ValuationWizard({
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          requestId: id, start: selected.start, name: patient.nombre.trim(), phone: patient.celular.trim(),
+          requestId: id, start: selected.start, name: patient.nombre.trim(), phone,
           email: patient.email.trim() || undefined, consent, website,
         }),
       });
@@ -327,9 +335,10 @@ export function ValuationWizard({
   }
 
   async function finish() {
-    if (pending || !validate(3) || !modality) return;
+    const phone = parseContactPhone(patient.celular, phoneCountry)?.number;
+    if (pending || !validate(3, phone) || !modality || !phone) return;
     if (modality === "virtual") {
-      if (slot) await finishMeet(slot);
+      if (validate(2) && slot) await finishMeet(slot, phone);
       return;
     }
     setPending(true);
@@ -347,7 +356,7 @@ export function ValuationWizard({
     const shared = (interest ? [CAPILLARY_BEFORE, ...bank] : [ZONA, ANTES, ...bank]).filter((question, index, list) => list.findIndex((item) => item.id === question.id) === index);
     const confirmed = Boolean(reserved && !reserved.startsWith("ejemplo-"));
     const crm = !privateInterest && submitCrmLead({
-      paciente: { nombre: patient.nombre.trim(), celular: patient.celular.trim(), email: patient.email.trim() || null },
+      paciente: { nombre: patient.nombre.trim(), celular: phone, email: patient.email.trim() || null },
       fuente: { utm_source: utm.source, utm_campaign: utm.campaign, path },
       necesidad: needId,
       origen: origin,
@@ -381,7 +390,7 @@ export function ValuationWizard({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           nombre: patient.nombre.trim(),
-          celular: patient.celular.trim(),
+          celular: phone,
           sede: chosen.slug,
           tratamiento: origin?.name || interest?.interest || needId,
           ...(sharedAreas.length ? { areas: sharedAreas } : {}),
@@ -401,7 +410,7 @@ export function ValuationWizard({
         agendaLink({
           sede: chosen.name,
           whatsapp: chosen.whatsapp,
-          tratamiento: `${origin?.name || interest?.interest || "una valoración"}. Me llamo ${patient.nombre.trim()}. Celular ${patient.celular.trim()}`,
+          tratamiento: `${origin?.name || interest?.interest || "una valoración"}. Me llamo ${patient.nombre.trim()}. Celular ${phone}`,
           url: window.location.href,
           preferencia: appointmentPreference,
           areas: sharedAreas,
@@ -424,28 +433,35 @@ export function ValuationWizard({
     ["Necesidad", interest?.interest ?? cards.filter((item) => picked.includes(item.slug)).map((item) => item.name).concat(otra.trim() ? [otra.trim()] : []).join(", ")],
     ["Zona", (interest ? selectedAreas : answerOf("zona-general").opciones).join(", ")],
     ["Preferencias", [answerOf("antes").opciones[0], answerOf("cuando").opciones[0]].filter(Boolean).join(" · ")],
-    ["Sede", sedes.find((item) => item.slug === sede)?.name ?? ""],
+    ["Sede", needsSede ? branch?.name ?? "" : ""],
     ["Modalidad", modalities.find((item) => item.id === modality)?.title ?? ""],
     ["Tratamiento", origin?.name ?? ""],
-    ["Horario", appointmentPreference ? `${appointmentPreference.fecha}${preferredTime ? ` a las ${preferredTime}` : ""} · por confirmar` : slot ? `${slot.dayLabel} ${slot.label}${preview && modality !== "virtual" ? " · ejemplo, sin confirmar" : " · hora Colombia"}` : preview ? "" : "Te confirmaremos la disponibilidad"],
+    ["Horario", appointmentPreference ? `${appointmentPreference.fecha}${preferredTime ? ` a las ${preferredTime}` : ""} · por confirmar` : slot ? `${slot.dayLabel} ${slot.label}${preview && modality !== "virtual" ? " · ejemplo, sin confirmar" : " · hora Colombia"}` : preview || modality === "virtual" ? "" : "Te confirmaremos la disponibilidad"],
   ].filter(([, value]) => value);
 
   const guidedQuestion = isGuidedFlow && step < 2 ? guidedQuestions[questionIndex]?.question : undefined;
   const densityStyle = profile === "mujer" ? "femenino" : "masculino";
   const hasAreaPhotos = Boolean(interest && hasInterestAreaPhotos(interest.slug));
   const portrait = !interest && step < 2 ? capillaryProfiles.find((item) => item.id === profile)?.image : undefined;
+  const showDoctorPortrait = step >= 2 && modality === "presencial";
   const selectedZones = byId("zona")?.choices.filter((zone) => answerOf("zona").opciones.includes(zone.label)) ?? [];
   const [lastZone, setLastZone] = useState<string>();
   const illustratedZone = selectedZones.find((zone) => zone.id === lastZone) ?? selectedZones.at(-1);
-  const progress = isGuidedFlow
-    ? step < 2 ? questionIndex + 1 : guidedQuestions.length + (step === 3 ? 3 : appointmentDetails ? 2 : 1)
-    : step + 1;
+  const virtualContact = step === 3 && modality === "virtual";
+  const virtualBooking = step === 2 && appointmentDetails && modality === "virtual";
   const guidedBooking = isGuidedFlow && step === 2 && appointmentDetails;
+  const submitStep = virtualBooking
+    ? !guidedBooking || bookingView === "hora"
+    : step === 3 && !virtualContact;
+  const progress = isGuidedFlow
+    ? step < 2 ? questionIndex + 1 : guidedQuestions.length + (virtualBooking || submitStep ? 3 : virtualContact || appointmentDetails ? 2 : 1)
+    : virtualBooking ? 4 : virtualContact ? 3 : step + 1;
   const totalSteps = isGuidedFlow ? guidedQuestions.length + 3 : STEPS.length;
   const title = phase === "recibida" ? (meetUrl ? "Valoración confirmada" : "Solicitud recibida")
     : !interest && guidedQuestion?.id === "zona" ? "¿En qué zona notas el cambio?"
     : !interest && guidedQuestion?.id === "desde-cuando" ? "¿Desde cuándo notas la caída?"
     : guidedQuestion ? guidedQuestion.prompt
+    : virtualContact ? "Tus datos de contacto"
     : guidedBooking ? { sede: "Elige tu sede", fecha: "Elige una fecha", hora: "Elige una hora" }[bookingView]
     : step === 2 && appointmentDetails ? "Elige los detalles de tu cita"
     : STEPS[step].title;
@@ -466,6 +482,10 @@ export function ValuationWizard({
       changeBookingView("fecha");
     } else if (guidedBooking && bookingView === "fecha" && needsSede) {
       changeBookingView("sede");
+    } else if (virtualBooking) {
+      go(3);
+    } else if (virtualContact) {
+      go(2);
     } else if (step === 2 && appointmentDetails) {
       setAppointmentDetails(false);
       setErrors({});
@@ -497,9 +517,20 @@ export function ValuationWizard({
         setErrors({ modalidad: "Elige cómo quieres la valoración." });
         return;
       }
+      if (modality === "virtual") {
+        go(3);
+        return;
+      }
       setErrors({});
       setAppointmentDetails(true);
-      if (isGuidedFlow) changeBookingView(needsSede ? "sede" : "fecha");
+      if (isGuidedFlow) changeBookingView("sede");
+      return;
+    }
+    if (virtualContact) {
+      if (!validate(3, parseContactPhone(patient.celular, phoneCountry)?.number)) return;
+      setStep(2);
+      setAppointmentDetails(true);
+      changeBookingView("fecha");
       return;
     }
     if (guidedBooking && bookingView === "sede") {
@@ -532,7 +563,9 @@ export function ValuationWizard({
       {isGuidedFlow ? (
         <aside className="vx-clinician" aria-label={interest ? interest.interest : "Quién te atiende"}>
           <div className="vx-clinician-photo" data-zone={portrait && illustratedZone?.id}>
-            {interest ? (
+            {showDoctorPortrait ? (
+              <Image src={capillaryModalityPhotos.presencial.src} alt="" width={720} height={480} sizes="(min-width: 900px) 22vw, 100vw" />
+            ) : interest ? (
               guidedQuestion?.id === "zona" && illustratedZone && hasAreaPhotos
                 ? <InterestAreaPhoto slug={interest.slug} area={illustratedZone.id} style={densityStyle} />
                 : <InterestComparisonFrame slug={interest.slug} style={densityStyle} side="antes" />
@@ -599,6 +632,7 @@ export function ValuationWizard({
                 {step === 1 && !isGuidedFlow ? renderStepTwo() : null}
                 {step === 2 ? renderStepThree() : null}
                 {step === 3 ? renderStepFour() : null}
+                {virtualBooking && note ? <p role="status">{note}</p> : null}
               </div>
             )}
           </div>
@@ -612,13 +646,13 @@ export function ValuationWizard({
             ) : (
               <span />
             )}
-            {step < 3 ? (
+            {!submitStep ? (
               <button
                 type="button"
                 className="btn-coral"
                 onClick={advance}
               >
-                {guidedBooking && bookingView === "sede" ? "Ver calendario" : guidedBooking && bookingView === "fecha" ? "Ver horarios" : "Continuar"}
+                {virtualContact || (guidedBooking && bookingView === "sede") ? "Ver calendario" : guidedBooking && bookingView === "fecha" ? "Ver horarios" : "Continuar"}
               </button>
             ) : (
               <button type="button" className="btn-coral" disabled={pending} onClick={finish}>
@@ -765,7 +799,7 @@ export function ValuationWizard({
                 }}>
                 {isGuidedFlow ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={interest && id === "presencial" ? "/images/blog/preparar-valoracion.webp" : capillaryModalityPhotos[id].src} alt="" decoding="async" />
+                  <img src={capillaryModalityPhotos[id].src} alt="" decoding="async" />
                 ) : (
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg>
                 )}
@@ -784,14 +818,21 @@ export function ValuationWizard({
           {bookingView === "sede" ? (
             <fieldset className="vx-field">
               <legend>Sedes en Bogotá</legend>
-              <div className="vx-chips">
+              <div className="vx-sedes">
                 {sedes.map((item) => (
-                  <button key={item.slug} type="button" className={sede === item.slug ? "is-on" : ""}
+                  <button key={item.slug} type="button" className="vx-sede-card"
                     aria-pressed={sede === item.slug} onClick={() => {
                       if (sede !== item.slug) { setDay(null); setPreferredTime(null); }
                       setSede(item.slug);
                       setErrors({});
-                    }}>{item.name}</button>
+                    }}>
+                    <Image className="vx-sede-photo" src={item.photo} alt="" width={720} height={480}
+                      sizes="(max-width: 520px) 44vw, 220px" />
+                    <span className="vx-sede-details">
+                      <strong>{item.name}</strong>
+                      <span>{item.address}</span>
+                    </span>
+                  </button>
                 ))}
               </div>
               {renderFieldError({ id: "sede" })}
@@ -913,11 +954,18 @@ export function ValuationWizard({
           <input autoComplete="name" value={patient.nombre} onChange={(event) => setPatient({ ...patient, nombre: event.target.value })} />
           {renderFieldError({ id: "nombre" })}
         </label>
-        <label className="vx-field">
-          Celular
-          <input autoComplete="tel" inputMode="tel" value={patient.celular} onChange={(event) => setPatient({ ...patient, celular: event.target.value })} />
+        <div className="vx-field">
+          <ContactPhoneField
+            country={phoneCountry}
+            value={patient.celular}
+            errorId={errors.celular ? "celular-error" : undefined}
+            onChange={(country, celular) => {
+              setPhoneCountry(country);
+              setPatient((current) => ({ ...current, celular }));
+            }}
+          />
           {renderFieldError({ id: "celular" })}
-        </label>
+        </div>
         <label className="vx-field">
           Correo (opcional)
           <input autoComplete="email" inputMode="email" value={patient.email} onChange={(event) => setPatient({ ...patient, email: event.target.value })} />

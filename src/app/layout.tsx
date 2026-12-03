@@ -53,12 +53,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </a>
         <Providers
           demoCart={process.env.VERCEL_ENV !== "production"}
-          sedes={resolveSedes().map(({ slug, name, neighborhood, whatsapp, hours }) => ({
+          sedes={resolveSedes().map(({ slug, name, neighborhood, whatsapp, hours, address, photo }) => ({
             slug,
             name,
             neighborhood,
             whatsapp,
             hours: branchHours(hours),
+            address,
+            photo,
           }))}
         >
           <SiteHeader />

@@ -5,7 +5,6 @@ import { paintDensity, prepareDensityMask, readPhoto, type DensityMask, type Den
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 
 import { captureHairEdit } from "@/lib/simulation/generative";
-import { ProfileSwitch } from "./profile-switch";
 import { CompareSlider } from "./compare-slider";
 import { useAgenda } from "../providers";
 
@@ -50,7 +49,7 @@ export function SimulationPanel({
   const pose = useRef<HairPose | null>(null);
   const segmenter = useRef<HairSegmenter | null>(null);
   const segmentation = useRef<{ source: HairMask; density: DensityMask; pose: HairPose | null } | null>(null);
-  const { capillaryStyle: style, setCapillaryStyle } = useAgenda();
+  const { capillaryStyle: style } = useAgenda();
   const selectedStyle = useRef<DensityStyle>(style);
   const [maskStatus, setMaskStatus] = useState<"loading" | "ready" | "empty" | "error">("loading");
 
@@ -328,15 +327,6 @@ export function SimulationPanel({
     }
   }
 
-  function chooseStyle(next: DensityStyle) {
-    selectedStyle.current = next;
-    setCapillaryStyle(next);
-    const mask = segmentation.current;
-    if (mask) mask.density = prepareDensityMask(mask.source, next);
-    const image = sourcePhoto.current;
-    if (image) draw(image, image.width, image.height, false);
-  }
-
   function close() {
     aiRequest.current?.abort();
     aiRequest.current = null;
@@ -457,11 +447,14 @@ export function SimulationPanel({
     if (adjusting) aimSurface.current?.focus({ preventScroll: true });
   }, [adjusting]);
 
+  useEffect(() => {
+    selectedStyle.current = style;
+  }, [style]);
+
   return (
     <div id="como-te-verias" className="hair-mirror">
-      <div className="hair-mirror-toolbar">
-        <ProfileSwitch style={style} onChange={chooseStyle} disabled={aiPending || generated} />
-        {showPersonalSimulation ? (
+      {showPersonalSimulation ? (
+        <div className="hair-mirror-toolbar">
           <div className="hair-mirror-actions">
             <button className="btn-coral" type="button" aria-controls="espejo-capilar" aria-expanded={opened} onClick={opened ? close : openCamera}>
               {opened ? status === "opening" ? "Cancelar cámara" : "Cerrar vista" : "Ver cómo se vería en mí"}
@@ -478,8 +471,8 @@ export function SimulationPanel({
               </button>
             ) : null}
           </div>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
       {aiConsent ? (
         <div className="hair-mirror-ai-consent">
           <p>Para generar esta vista, se enviará una captura a OpenAI para editar la zona capilar.</p>
