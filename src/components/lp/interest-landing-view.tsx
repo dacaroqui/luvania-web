@@ -3,7 +3,6 @@ import { LogoLockup } from "@/components/logo-lockup";
 import { capillaryOverview } from "@/data/landings/caida-del-cabello";
 import type { InterestLanding } from "@/data/landings/types";
 import type { Treatment } from "@/data/types";
-import Link from "next/link";
 import { InterestVisual } from "./interest-visual";
 
 const sharedFaq = {
@@ -60,7 +59,6 @@ export function InterestLandingView({ interest, treatment }: { interest: Interes
             ))}
           </div>
         </section>
-        {treatment ? <p className="lp-ficha-link"><Link href={`/tratamientos/${treatment.slug}`}>Ver la ficha de {treatment.name}</Link></p> : null}
       </div>
 
     </main>
