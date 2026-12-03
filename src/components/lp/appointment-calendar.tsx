@@ -8,7 +8,7 @@ const shortDayFormat = new Intl.DateTimeFormat("es-CO", { weekday: "long", day: 
 const pesos = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
 const weekdays = ["L", "M", "X", "J", "V", "S", "D"];
 
-export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTime, preferred = false, branchName, offerDays = [], programPrice }: {
+export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTime, preferred = false, branchName, offerDays = [], programPrice, directBooking = false }: {
   view: "fecha" | "hora";
   dates: string[];
   day: string | null;
@@ -19,6 +19,7 @@ export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTi
   preferred?: boolean;
   branchName?: string;
   offerDays?: string[];
+  directBooking?: boolean;
   programPrice?: { name: string; cash: number; financed?: number };
 }) {
   const [visibleMonth, setVisibleMonth] = useState<string>();
@@ -37,9 +38,9 @@ export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTi
   return (
     <div className="vx-booking-calendar">
       {view === "fecha" ? (
-        <fieldset className="vx-field" aria-label={preferred ? "Fecha preferida" : "Fecha de la videollamada"}>
+        <fieldset className="vx-field" aria-label={preferred ? "Fecha preferida" : directBooking ? "Fecha de la cita" : "Fecha de la videollamada"}>
           {offerDays.some((date) => date.startsWith(month)) && (
-            <BookingReward detail="Elige una fecha marcada y confirma por WhatsApp." />
+            <BookingReward detail={directBooking ? "Elige una fecha marcada para consultar los cupos de la promoción." : "Elige una fecha marcada y confirma por WhatsApp."} />
           )}
           <div className="vx-calendar">
             <div className="vx-calendar-month">
@@ -82,14 +83,14 @@ export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTi
             <time dateTime={day}>{selected}</time>
             {!preferred && <span>· Hora de Bogotá</span>}
           </p>
-          {hasSelectedOffer && <BookingReward detail="Confirma tu cita y tu regalo por WhatsApp." />}
+          {hasSelectedOffer && <BookingReward detail={directBooking ? "Reserva tu valoración y consulta cómo reclamar el regalo en la sede." : "Confirma tu cita y tu regalo por WhatsApp."} />}
           {times.length ? (
             <div className="vx-time-grid">
               {times.map(({ id, label }) => (
                 <button key={id} type="button" aria-pressed={id === time} onClick={() => onTime(id)}>{label}</button>
               ))}
             </div>
-          ) : <p>La sede te confirmará el horario de esa fecha.</p>}
+          ) : <p>{directBooking ? "No quedan cupos ese día. Vuelve al calendario para elegir otra fecha." : "La sede te confirmará el horario de esa fecha."}</p>}
           {preferred && times.length > 0 && !hasSelectedOffer && (
             <p className="vx-question-help">La sede confirma tu horario por WhatsApp.</p>
           )}

@@ -17,6 +17,7 @@ import { InterestComparisonFrame } from "./interest-comparison-frame";
 import { InterestAreaPhoto, hasInterestAreaPhotos } from "./interest-area-photo";
 import { InterestAreaArt } from "./interest-area-art";
 import { AppointmentCalendar } from "./appointment-calendar";
+import { useBoalahAvailability } from "./use-boalah-availability";
 import { BookingReward } from "./booking-reward";
 import { ContactPhoneField } from "./contact-phone-field";
 import { nextTwoBogotaDays, preferredHours, upcomingBranchDays } from "@/lib/agenda/branch-hours";
@@ -136,6 +137,8 @@ export function ValuationWizard({
   const profile = capillaryProfile;
   const heading = useRef<HTMLHeadingElement>(null);
   const [appointmentDetails, setAppointmentDetails] = useState(false);
+  const [agendaRevision, setAgendaRevision] = useState(0);
+  const [boalahConfirmed, setBoalahConfirmed] = useState(false);
   const [bookingView, setBookingView] = useState<"sede" | "fecha" | "hora">("sede");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [patient, setPatient] = useState({ nombre: "", celular: "", email: "" });
@@ -235,11 +238,17 @@ export function ValuationWizard({
   const wantsSlot = modality !== null;
   const branch = needsSede ? sedes.find((item) => item.slug === sede) : undefined;
   const bookingNow = new Date();
-  const branchDays = branch && isGuidedFlow ? upcomingBranchDays(branch.hours, isCapillaryDialog, bookingNow) : [];
-  const branchTimes = branch && day ? preferredHours(branch.hours, day, bookingNow) : [];
+  const agendaSede = isGuidedFlow && deliverWhatsapp && bookingView !== "sede" ? branch?.slug : undefined;
+  const realDates = useBoalahAvailability(agendaSede, undefined, agendaRevision);
+  const directBooking = realDates.status === "ready";
+  const realTimes = useBoalahAvailability(directBooking && day ? agendaSede : undefined, day ?? undefined, agendaRevision);
+  const branchDays = directBooking ? realDates.values
+    : branch && isGuidedFlow ? upcomingBranchDays(branch.hours, isCapillaryDialog, bookingNow) : [];
+  const branchTimes = directBooking ? realTimes.values : branch && day ? preferredHours(branch.hours, day, bookingNow) : [];
+  const bookingState = bookingView === "hora" && directBooking ? realTimes.status : realDates.status;
   const offerDays = isCapillaryDialog && branch
     ? nextTwoBogotaDays(bookingNow).filter((date) =>
-      branchDays.includes(date) && preferredHours(branch.hours, date, bookingNow).length > 0)
+      branchDays.includes(date) && (directBooking || preferredHours(branch.hours, date, bookingNow).length > 0))
     : [];
   const bookingOffer = day && offerDays.includes(day) ? "20 % de descuento + regalo" : null;
   const thanksPath = bookingOffer ? "/lp/gracias?regalo=1" : "/lp/gracias";
@@ -276,13 +285,13 @@ export function ValuationWizard({
       if (modality === "virtual" && (meetState !== "ready" || !slot)) next.horario = "Elige un horario disponible para continuar.";
       if (needsSede && !branch) next.sede = "Elige una sede.";
       if (isGuidedFlow && branch && (!day || !branchDays.includes(day))) next.horario = "Selecciona una fecha.";
-      else if (isGuidedFlow && branchTimes.length && !branchTimes.includes(preferredTime ?? "")) next.horario = "Selecciona una hora.";
+      else if (isGuidedFlow && (directBooking || branchTimes.length > 0) && !branchTimes.includes(preferredTime ?? "")) next.horario = "Selecciona una hora.";
       if (modality === "virtual" && meetState === "unavailable") next.horario = "Puedes llamar a Luvania o elegir la valoración presencial.";
     }
     if (index === 3) {
       if (patient.nombre.trim().length < 2) next.nombre = "Escribe tu nombre.";
       if (!internationalPhone) next.celular = "Escribe un celular válido con el indicativo de tu país.";
-      if (modality === "virtual" && patient.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(patient.email.trim())) next.email = "Revisa el correo o déjalo vacío.";
+      if ((modality === "virtual" || directBooking) && patient.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(patient.email.trim())) next.email = "Revisa el correo o déjalo vacío.";
       if (!consent) next.consentimiento = "Hace falta la autorización para contactarte.";
     }
     setErrors(next);
@@ -352,6 +361,47 @@ export function ValuationWizard({
       if (validate(2) && slot) await finishMeet(slot, phone);
       return;
     }
+    if (directBooking && branch) {
+      if (bookingInFlight.current || !appointmentPreference?.hora) return;
+      bookingInFlight.current = true;
+      setPending(true);
+      setNote("");
+      try {
+        const response = await fetch("/api/leads", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            nombre: patient.nombre.trim(), celular: phone, sede: branch.slug,
+            tratamiento: privateInterest ? "Valoración personalizada" : origin?.name || interest?.interest || needId,
+            correo: patient.email.trim() || undefined, consentimiento: true, website,
+            preferencia: appointmentPreference, reservar: true,
+          }),
+        });
+        const result = await response.json() as { appointmentId?: number | string; error?: string };
+        if (response.status === 409) {
+          setPreferredTime(null);
+          setAgendaRevision((revision) => revision + 1);
+          changeBookingView("fecha");
+          go(2);
+          setErrors({ horario: result.error ?? "Elige otro horario." });
+          return;
+        }
+        if (!response.ok || result.appointmentId == null) {
+          setNote(result.error ?? "Consulta con la sede antes de enviar la solicitud de nuevo.");
+          return;
+        }
+        setBoalahConfirmed(true);
+        setNote("La sede tiene registrada tu cita. Consulta allí las condiciones de la promoción si aplica.");
+        setPhase("recibida");
+      } catch {
+        setNote("No pudimos verificar la reserva. Consulta con la sede antes de enviarla de nuevo.");
+      } finally {
+        bookingInFlight.current = false;
+        setPending(false);
+      }
+      return;
+    }
+    if (agendaSede && realDates.status !== "legacy") return;
     const chosen = sedes.find((item) => item.slug === sede);
     const handoff = deliverWhatsapp && chosen?.whatsapp
       ? agendaLink({
@@ -456,8 +506,8 @@ export function ValuationWizard({
     ["Sede", needsSede ? branch?.name ?? "" : ""],
     ["Modalidad", modalities.find((item) => item.id === modality)?.title ?? ""],
     ["Tratamiento", origin?.name ?? ""],
-    ["Horario", appointmentPreference ? `${appointmentPreference.fecha}${preferredTime ? ` a las ${preferredTime}` : ""} · por confirmar` : slot ? `${slot.dayLabel} ${slot.label}${preview && modality !== "virtual" ? " · ejemplo, sin confirmar" : " · hora Colombia"}` : preview || modality === "virtual" ? "" : "Te confirmaremos la disponibilidad"],
-    ["Promoción", bookingOffer ? `${bookingOffer} al confirmar por WhatsApp` : ""],
+    ["Horario", appointmentPreference ? `${appointmentPreference.fecha}${preferredTime ? ` a las ${preferredTime}` : ""}${boalahConfirmed ? "" : " · por confirmar"}` : slot ? `${slot.dayLabel} ${slot.label}${preview && modality !== "virtual" ? " · ejemplo, sin confirmar" : " · hora Colombia"}` : preview || modality === "virtual" ? "" : "Te confirmaremos la disponibilidad"],
+    ["Promoción", bookingOffer ? directBooking ? bookingOffer : `${bookingOffer} al confirmar por WhatsApp` : ""],
   ].filter(([, value]) => value);
 
   const guidedQuestion = isGuidedFlow && step < 2 ? guidedQuestions[questionIndex]?.question : undefined;
@@ -478,7 +528,7 @@ export function ValuationWizard({
     ? step < 2 ? questionIndex + 1 : guidedQuestions.length + (virtualBooking || submitStep ? 3 : virtualContact || appointmentDetails ? 2 : 1)
     : virtualBooking ? 4 : virtualContact ? 3 : step + 1;
   const totalSteps = isGuidedFlow ? guidedQuestions.length + 3 : STEPS.length;
-  const title = phase === "recibida" ? (meetUrl ? "Valoración confirmada" : "Solicitud recibida")
+  const title = phase === "recibida" ? (meetUrl || boalahConfirmed ? "Valoración confirmada" : "Solicitud recibida")
     : !interest && guidedQuestion?.id === "zona" ? "¿En qué zona notas el cambio?"
     : !interest && guidedQuestion?.id === "desde-cuando" ? "¿Desde cuándo notas la caída?"
     : guidedQuestion ? guidedQuestion.prompt
@@ -675,12 +725,13 @@ export function ValuationWizard({
                 type="button"
                 className="btn-coral"
                 onClick={advance}
+                disabled={guidedBooking && needsSede && bookingView !== "sede" && (bookingState === "loading" || bookingState === "error")}
               >
                 {virtualContact || (guidedBooking && bookingView === "sede") ? "Ver calendario" : guidedBooking && bookingView === "fecha" ? "Ver horarios" : "Continuar"}
               </button>
             ) : (
               <button type="button" className="btn-coral" disabled={pending} onClick={finish}>
-                {pending ? "Confirmando…" : meetPending ? "Consultar enlace" : modality === "virtual" ? "Confirmar valoración" : "Enviar solicitud"}
+                {pending ? "Confirmando…" : meetPending ? "Consultar enlace" : modality === "virtual" || directBooking ? "Confirmar valoración" : "Enviar solicitud"}
               </button>
             )}
           </div>
@@ -865,13 +916,20 @@ export function ValuationWizard({
           {branch && bookingView !== "sede" ? (
             <>
               {bookingView === "fecha" && <p className="vx-booking-context"><strong>{branch.name}</strong></p>}
-              <AppointmentCalendar key={branch.slug} view={bookingView} preferred branchName={branch.name} dates={branchDays} day={day} offerDays={offerDays} programPrice={programPrice}
+              {bookingState === "loading" ? <p role="status">Consultando cupos de la sede…</p>
+                : bookingState === "error" ? (
+                  <div>
+                    <p role="status">No pudimos consultar los cupos de esta sede.</p>
+                    <button type="button" className="btn-line" onClick={() => setAgendaRevision((revision) => revision + 1)}>Reintentar</button>
+                  </div>
+                ) : <AppointmentCalendar key={branch.slug} view={bookingView} preferred={!directBooking}
+                directBooking={directBooking} branchName={branch.name} dates={branchDays} day={day} offerDays={offerDays} programPrice={programPrice}
                 onDay={(value) => {
                   if (day !== value) { setDay(value); setPreferredTime(null); }
                   changeBookingView("hora");
                 }}
                 times={branchTimes.map((hour) => ({ id: hour, label: hour }))}
-                time={preferredTime} onTime={(value) => { setPreferredTime(value); setErrors({}); }} />
+                time={preferredTime} onTime={(value) => { setPreferredTime(value); setErrors({}); }} />}
             </>
           ) : null}
           {modality === "virtual" && bookingView !== "sede" ? (
@@ -964,7 +1022,7 @@ export function ValuationWizard({
   function renderStepFour() {
     return (
       <>
-        {bookingOffer && <BookingReward detail="Confirma tu cita y tu regalo por WhatsApp." />}
+        {bookingOffer && <BookingReward detail={directBooking ? "Consulta en la sede cómo reclamar el regalo." : "Confirma tu cita y tu regalo por WhatsApp."} />}
         <details className="vx-optional">
           <summary>Revisar mi solicitud</summary>
           <ul className="vx-summary">
@@ -974,7 +1032,7 @@ export function ValuationWizard({
           </ul>
         </details>
         {modality === "presencial" && !bookingOffer && (
-          <p className="vx-question-help">Te contactaremos por WhatsApp.</p>
+          <p className="vx-question-help">{directBooking ? "Usaremos tus datos para registrar la cita." : "Te contactaremos por WhatsApp."}</p>
         )}
         <div className="vx-contact vx-contact-form">
         <label className="vx-field">
