@@ -1,11 +1,13 @@
 import { dateFor } from "@/lib/agenda/branch-hours";
 import { useState } from "react";
+import { BookingReward } from "./booking-reward";
 
 const monthFormat = new Intl.DateTimeFormat("es-CO", { month: "long", year: "numeric", timeZone: "UTC" });
 const dayFormat = new Intl.DateTimeFormat("es-CO", { dateStyle: "full", timeZone: "UTC" });
+const shortDayFormat = new Intl.DateTimeFormat("es-CO", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 const weekdays = ["L", "M", "X", "J", "V", "S", "D"];
 
-export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTime, preferred = false, offerDays = [] }: {
+export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTime, preferred = false, branchName, offerDays = [] }: {
   view: "fecha" | "hora";
   dates: string[];
   day: string | null;
@@ -14,6 +16,7 @@ export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTi
   time?: string | null;
   onTime: (id: string) => void;
   preferred?: boolean;
+  branchName?: string;
   offerDays?: string[];
 }) {
   const [visibleMonth, setVisibleMonth] = useState<string>();
@@ -26,12 +29,16 @@ export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTi
   const first = dateFor(`${month}-01`);
   const days = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
   const offset = (first.getUTCDay() + 6) % 7;
-  const selected = day ? dayFormat.format(dateFor(day)) : "";
+  const selected = day ? shortDayFormat.format(dateFor(day)) : "";
+  const hasSelectedOffer = Boolean(day && offerDays.includes(day));
 
   return (
     <div className="vx-booking-calendar">
       {view === "fecha" ? (
         <fieldset className="vx-field" aria-label={preferred ? "Fecha preferida" : "Fecha de la videollamada"}>
+          {offerDays.some((date) => date.startsWith(month)) && (
+            <BookingReward detail="Elige una fecha marcada y confirma por WhatsApp." />
+          )}
           <div className="vx-calendar">
             <div className="vx-calendar-month">
               <button type="button" aria-label="Mes anterior" disabled={monthIndex === 0}
@@ -40,9 +47,6 @@ export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTi
               <button type="button" aria-label="Mes siguiente" disabled={monthIndex === months.length - 1}
                 onClick={() => setVisibleMonth(months[monthIndex + 1])}>›</button>
             </div>
-            {offerDays.some((date) => date.startsWith(month)) && (
-              <p className="vx-calendar-offer"><strong>20 % de descuento + regalo</strong><span>En las fechas marcadas, al confirmar por WhatsApp.</span></p>
-            )}
             <div className="vx-calendar-days">
               {weekdays.map((label, index) => <span key={index} aria-hidden="true">{label}</span>)}
               {Array.from({ length: offset }, (_, index) => <span key={`empty-${index}`} aria-hidden="true" />)}
@@ -64,10 +68,13 @@ export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTi
           </div>
         </fieldset>
       ) : day ? (
-        <fieldset className="vx-field vx-calendar-times">
-          <legend>{preferred ? "Hora preferida" : "Horarios disponibles"}</legend>
-          <p className="vx-question-help">{selected} · hora de Bogotá</p>
-          {day && offerDays.includes(day) && <p className="vx-calendar-offer"><strong>20 % de descuento + regalo</strong><span>La sede te confirma el horario y la promoción por WhatsApp.</span></p>}
+        <fieldset className="vx-field vx-calendar-times" aria-label={preferred ? "Hora preferida" : "Horarios disponibles"}>
+          <p className="vx-booking-context">
+            {branchName && <><strong>{branchName}</strong><span aria-hidden="true">·</span></>}
+            <time dateTime={day}>{selected}</time>
+            {!preferred && <span>· Hora de Bogotá</span>}
+          </p>
+          {hasSelectedOffer && <BookingReward detail="Confirma tu cita y tu regalo por WhatsApp." />}
           {times.length ? (
             <div className="vx-time-grid">
               {times.map(({ id, label }) => (
@@ -75,6 +82,9 @@ export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTi
               ))}
             </div>
           ) : <p>La sede te confirmará el horario de esa fecha.</p>}
+          {preferred && times.length > 0 && !hasSelectedOffer && (
+            <p className="vx-question-help">La sede confirma tu horario por WhatsApp.</p>
+          )}
         </fieldset>
       ) : null}
     </div>
