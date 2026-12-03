@@ -1,9 +1,7 @@
 import { BookButton } from "@/components/book-button";
 import { LogoLockup } from "@/components/logo-lockup";
-import { OfferCard, isPublishedOffer } from "@/components/offer-card";
 import { capillaryOverview } from "@/data/landings/caida-del-cabello";
 import type { InterestLanding } from "@/data/landings/types";
-import { offerIsExpired, offers } from "@/data/offers";
 import type { Treatment } from "@/data/types";
 import Link from "next/link";
 import { InterestVisual } from "./interest-visual";
@@ -16,8 +14,6 @@ const sharedFaq = {
 export function InterestLandingView({ interest, treatment }: { interest: InterestLanding; treatment?: Treatment }) {
   const booking = { tratamiento: interest.interest, tratamientoId: treatment?.slug, necesidad: interest.slug };
   const faqs = [...interest.faqs, sharedFaq];
-  const relevant = new Set(treatment ? [treatment.slug, ...treatment.related] : []);
-  const promos = offers.filter((offer) => relevant.has(offer.treatmentSlug) && isPublishedOffer(offer) && !offerIsExpired(offer));
   const cards = [
     { ...capillaryOverview[0], text: interest.review },
     { ...capillaryOverview[1], text: interest.benefit },
@@ -67,15 +63,6 @@ export function InterestLandingView({ interest, treatment }: { interest: Interes
         {treatment ? <p className="lp-ficha-link"><Link href={`/tratamientos/${treatment.slug}`}>Ver la ficha de {treatment.name}</Link></p> : null}
       </div>
 
-      {promos.length ? (
-        <section className="lp-split is-promos" aria-labelledby="promos">
-          <div className="lp-split-copy">
-            <h2 id="promos" className="display">Promociones vigentes</h2>
-            <p>Consulta el precio publicado y las condiciones de la oferta en tu sede.</p>
-          </div>
-          <ul className="lp-promos">{promos.map((offer) => <OfferCard key={offer.slug} offer={offer} />)}</ul>
-        </section>
-      ) : null}
     </main>
   );
 }

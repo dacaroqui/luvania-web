@@ -258,7 +258,7 @@ export function LandingView({
         </div>
       ) : null}
 
-      {promos.length ? (
+      {!capillaryHero && promos.length ? (
         <section className="lp-split is-promos" aria-labelledby="promos">
           <div className="lp-split-copy">
             <h2 id="promos" className="display">

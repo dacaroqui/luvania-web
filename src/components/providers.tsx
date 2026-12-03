@@ -17,7 +17,6 @@ type CapillaryStyle = "masculino" | "femenino";
 
 type AgendaApi = {
   capillaryStyle: CapillaryStyle;
-  setCapillaryStyle: (style: CapillaryStyle) => void;
   openAgenda: (request?: AgendaRequest) => void;
   sedes: AgendaSede[];
 };
@@ -25,7 +24,6 @@ type AgendaApi = {
 const AgendaContext = createContext<AgendaApi>({
   openAgenda: () => undefined,
   capillaryStyle: "masculino",
-  setCapillaryStyle: () => undefined,
   sedes: [],
 });
 
@@ -93,7 +91,7 @@ export function Providers({
     return () => window.removeEventListener("hashchange", sync);
   }, [openAgenda]);
 
-  const api = useMemo(() => ({ openAgenda, sedes, capillaryStyle, setCapillaryStyle }), [openAgenda, sedes, capillaryStyle, setCapillaryStyle]);
+  const api = useMemo(() => ({ openAgenda, sedes, capillaryStyle }), [openAgenda, sedes, capillaryStyle]);
 
   return (
     <AgendaContext.Provider value={api}>

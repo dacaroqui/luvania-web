@@ -5,10 +5,9 @@ import type { InterestLanding } from "@/data/landings/types";
 import { useAgenda } from "../providers";
 import { CompareSlider } from "./compare-slider";
 import { InterestComparisonFrame } from "./interest-comparison-frame";
-import { ProfileSwitch } from "./profile-switch";
 
 export function InterestVisual({ interest }: { interest: InterestLanding }) {
-  const { capillaryStyle: style, setCapillaryStyle } = useAgenda();
+  const { capillaryStyle: style } = useAgenda();
   const consultation = interestComparisons[interest.slug]?.sheet === "consulta";
   const bruxism = interest.slug === "bruxismo";
   const caption = bruxism
@@ -21,9 +20,6 @@ export function InterestVisual({ interest }: { interest: InterestLanding }) {
 
   return (
     <figure id="como-te-verias" className="lp-interest-visual lp-hair-stage">
-      <div className="hair-mirror-toolbar">
-        <ProfileSwitch style={style} onChange={setCapillaryStyle} />
-      </div>
       <CompareSlider
         before={<InterestComparisonFrame slug={interest.slug} style={style} side="antes" />}
         after={<InterestComparisonFrame slug={interest.slug} style={style} side="despues" />}
