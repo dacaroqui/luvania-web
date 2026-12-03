@@ -18,7 +18,7 @@ import { InterestAreaPhoto, hasInterestAreaPhotos } from "./interest-area-photo"
 import { InterestAreaArt } from "./interest-area-art";
 import { AppointmentCalendar } from "./appointment-calendar";
 import { ContactPhoneField } from "./contact-phone-field";
-import { preferredHours, upcomingBranchDays } from "@/lib/agenda/branch-hours";
+import { nextTwoBogotaDays, preferredHours, upcomingBranchDays } from "@/lib/agenda/branch-hours";
 import { site } from "@/data/site";
 import type { AgendaSede } from "@/data/types";
 import { CloseButton } from "../close-button";
@@ -231,8 +231,14 @@ export function ValuationWizard({
   const needsSede = modality === "presencial";
   const wantsSlot = modality !== null;
   const branch = needsSede ? sedes.find((item) => item.slug === sede) : undefined;
-  const branchDays = branch && isGuidedFlow ? upcomingBranchDays(branch.hours, isCapillaryDialog) : [];
-  const branchTimes = branch && day ? preferredHours(branch.hours, day) : [];
+  const bookingNow = new Date();
+  const branchDays = branch && isGuidedFlow ? upcomingBranchDays(branch.hours, isCapillaryDialog, bookingNow) : [];
+  const branchTimes = branch && day ? preferredHours(branch.hours, day, bookingNow) : [];
+  const offerDays = isCapillaryDialog && branch
+    ? nextTwoBogotaDays(bookingNow).filter((date) =>
+      branchDays.includes(date) && preferredHours(branch.hours, date, bookingNow).length > 0)
+    : [];
+  const bookingOffer = day && offerDays.includes(day) ? "20 % de descuento + regalo" : null;
   const appointmentPreference = isGuidedFlow && branch && day
     ? { fecha: day, ...(preferredTime ? { hora: preferredTime } : {}) } : null;
   const selectedAreas = answerOf("zona").opciones;
@@ -394,7 +400,7 @@ export function ValuationWizard({
           sede: chosen.slug,
           tratamiento: origin?.name || interest?.interest || needId,
           ...(sharedAreas.length ? { areas: sharedAreas } : {}),
-          promo: promo ?? "",
+          promo: bookingOffer ?? promo ?? "",
           ...(appointmentPreference ? { preferencia: appointmentPreference } : {}),
           consentimiento: true,
           website,
@@ -413,6 +419,7 @@ export function ValuationWizard({
           tratamiento: `${origin?.name || interest?.interest || "una valoración"}. Me llamo ${patient.nombre.trim()}. Celular ${phone}`,
           url: window.location.href,
           preferencia: appointmentPreference,
+          promo: bookingOffer,
           areas: sharedAreas,
         }),
         "_blank",
@@ -422,7 +429,11 @@ export function ValuationWizard({
       setPending(false);
     }
     setNote(
-      crm && crm.ok
+      deliverWhatsapp && chosen?.whatsapp
+        ? bookingOffer
+          ? "Confirma tu cita por WhatsApp con la sede para reservar el regalo y aplicar el descuento."
+          : "Confirma la fecha y la hora de tu cita por WhatsApp con la sede."
+        : crm && crm.ok
         ? "Quedó en la consola de este navegador. No se envió a un servicio."
         : "El envío al CRM aún no está conectado. No guardamos estos datos.",
     );
@@ -437,6 +448,7 @@ export function ValuationWizard({
     ["Modalidad", modalities.find((item) => item.id === modality)?.title ?? ""],
     ["Tratamiento", origin?.name ?? ""],
     ["Horario", appointmentPreference ? `${appointmentPreference.fecha}${preferredTime ? ` a las ${preferredTime}` : ""} · por confirmar` : slot ? `${slot.dayLabel} ${slot.label}${preview && modality !== "virtual" ? " · ejemplo, sin confirmar" : " · hora Colombia"}` : preview || modality === "virtual" ? "" : "Te confirmaremos la disponibilidad"],
+    ["Promoción", bookingOffer ? `${bookingOffer} al confirmar por WhatsApp` : ""],
   ].filter(([, value]) => value);
 
   const guidedQuestion = isGuidedFlow && step < 2 ? guidedQuestions[questionIndex]?.question : undefined;
@@ -841,7 +853,7 @@ export function ValuationWizard({
           {branch && bookingView !== "sede" ? (
             <>
               <p className="vx-question-help"><strong>{branch.name}</strong> · La sede confirmará tu cita.</p>
-              <AppointmentCalendar key={branch.slug} view={bookingView} preferred dates={branchDays} day={day}
+              <AppointmentCalendar key={branch.slug} view={bookingView} preferred dates={branchDays} day={day} offerDays={offerDays}
                 onDay={(value) => {
                   if (day !== value) { setDay(value); setPreferredTime(null); }
                   changeBookingView("hora");
@@ -948,7 +960,15 @@ export function ValuationWizard({
             ))}
           </ul>
         </details>
-        <div className="vx-contact">
+        {modality === "presencial" && (
+          <p className="vx-contact-reward">
+            <strong>{bookingOffer ? "Tu regalo te espera" : "Te contactaremos por WhatsApp"}</strong>
+            <span>{bookingOffer
+              ? "Déjanos tu celular. Tenemos un regalo especial para ti cuando confirmes tu cita por WhatsApp."
+              : "Déjanos tu celular para coordinar tu cita. Si tu fecha incluye un regalo, lo reservaremos al confirmar."}</span>
+          </p>
+        )}
+        <div className="vx-contact vx-contact-form">
         <label className="vx-field">
           Nombre completo
           <input autoComplete="name" value={patient.nombre} onChange={(event) => setPatient({ ...patient, nombre: event.target.value })} />
