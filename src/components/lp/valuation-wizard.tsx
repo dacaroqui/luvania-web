@@ -17,6 +17,7 @@ import { InterestComparisonFrame } from "./interest-comparison-frame";
 import { InterestAreaPhoto, hasInterestAreaPhotos } from "./interest-area-photo";
 import { InterestAreaArt } from "./interest-area-art";
 import { AppointmentCalendar } from "./appointment-calendar";
+import { BookingReward } from "./booking-reward";
 import { ContactPhoneField } from "./contact-phone-field";
 import { nextTwoBogotaDays, preferredHours, upcomingBranchDays } from "@/lib/agenda/branch-hours";
 import { site } from "@/data/site";
@@ -416,7 +417,8 @@ export function ValuationWizard({
         agendaLink({
           sede: chosen.name,
           whatsapp: chosen.whatsapp,
-          tratamiento: `${origin?.name || interest?.interest || "una valoración"}. Me llamo ${patient.nombre.trim()}. Celular ${phone}`,
+          tratamiento: origin?.name || interest?.interest || (isCapillaryDialog ? "Caída del cabello" : "Valoración personalizada"),
+          nombre: patient.nombre.trim(),
           url: window.location.href,
           preferencia: appointmentPreference,
           promo: bookingOffer,
@@ -852,8 +854,8 @@ export function ValuationWizard({
           ) : null}
           {branch && bookingView !== "sede" ? (
             <>
-              <p className="vx-question-help"><strong>{branch.name}</strong> · La sede confirmará tu cita.</p>
-              <AppointmentCalendar key={branch.slug} view={bookingView} preferred dates={branchDays} day={day} offerDays={offerDays}
+              {bookingView === "fecha" && <p className="vx-booking-context"><strong>{branch.name}</strong></p>}
+              <AppointmentCalendar key={branch.slug} view={bookingView} preferred branchName={branch.name} dates={branchDays} day={day} offerDays={offerDays}
                 onDay={(value) => {
                   if (day !== value) { setDay(value); setPreferredTime(null); }
                   changeBookingView("hora");
@@ -952,6 +954,7 @@ export function ValuationWizard({
   function renderStepFour() {
     return (
       <>
+        {bookingOffer && <BookingReward detail="Confirma tu cita y tu regalo por WhatsApp." />}
         <details className="vx-optional">
           <summary>Revisar mi solicitud</summary>
           <ul className="vx-summary">
@@ -960,13 +963,8 @@ export function ValuationWizard({
             ))}
           </ul>
         </details>
-        {modality === "presencial" && (
-          <p className="vx-contact-reward">
-            <strong>{bookingOffer ? "Tu regalo te espera" : "Te contactaremos por WhatsApp"}</strong>
-            <span>{bookingOffer
-              ? "Déjanos tu celular. Tenemos un regalo especial para ti cuando confirmes tu cita por WhatsApp."
-              : "Déjanos tu celular para coordinar tu cita. Si tu fecha incluye un regalo, lo reservaremos al confirmar."}</span>
-          </p>
+        {modality === "presencial" && !bookingOffer && (
+          <p className="vx-question-help">Te contactaremos por WhatsApp.</p>
         )}
         <div className="vx-contact vx-contact-form">
         <label className="vx-field">

@@ -4825,9 +4825,15 @@ dialog.sheet.vx-dialog {
 .vx.is-dialog .vx-scroll::-webkit-scrollbar { display: none; }
 
 
-dialog.sheet.vx-dialog { width: min(57rem, calc(100vw - 1.5rem)); border: 0; padding: 0; }
+dialog.sheet.vx-dialog {
+  width: min(57rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 16px);
+  border: 0;
+  padding: 0;
+}
 .vx.is-dialog {
-  height: min(34rem, calc(100dvh - 2rem));
+  height: min(calc(34rem + 16px), calc(100dvh - 16px));
+  max-height: none;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
 }
@@ -4949,7 +4955,7 @@ dialog.sheet.vx-dialog { width: min(57rem, calc(100vw - 1.5rem)); border: 0; pad
 }
 @media (max-width: 720px) {
   dialog.sheet.vx-dialog { width: 100%; }
-  .vx.is-dialog { height: min(36rem, 92dvh); }
+  .vx.is-dialog { height: min(calc(36rem + 16px), calc(100dvh - 16px)); }
 }
 @media (max-width: 375px) {
   .vx .vx-modalities { gap: 0.35rem; }
