@@ -5,6 +5,12 @@ import { interestLandings } from "./intereses";
 import { extraQuestions } from "./extra-needs";
 import type { ExtraNeed, Landing } from "./types";
 
+// Published interests in the order of the Intereses tab in the Luvania campaign catalog.
+export const valuationInterests = [
+  { slug: caida.slug, label: "Caída del cabello", image: "/tratamientos/hair-loss.webp" },
+  ...interestLandings.map(({ slug, interest, image }) => ({ slug, label: interest, image })),
+];
+
 const interestPages: Landing[] = interestLandings.map((interest) => ({
   slug: interest.slug,
   needId: interest.slug,
