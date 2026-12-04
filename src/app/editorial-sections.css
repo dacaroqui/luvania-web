@@ -455,3 +455,48 @@
 }
 
 .vx-sede-details > span { color: #594238; font-size: .82rem; }
+
+/* Visual choices in the first step of the general valuation. */
+.vx .vx-needs-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .45rem;
+}
+
+.vx-needs-grid button {
+  min-width: 0;
+  padding: .36rem .65rem .36rem .36rem;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: .6rem;
+  line-height: 1.2;
+}
+
+.vx-need-thumb {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  overflow: hidden;
+  border-radius: .7rem;
+  background: #f6e9db;
+}
+
+.vx-need-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.vx-needs-grid button i {
+  color: #8d3d2c;
+  font-style: normal;
+  font-weight: 700;
+}
+
+@media (max-width: 540px) {
+  .vx-needs-grid button { gap: .35rem; padding-right: .32rem; font-size: .83rem; }
+  .vx-need-thumb { width: 2.5rem; height: 2.5rem; }
+}
+
+@media (max-width: 360px) {
+  .vx .vx-needs-grid { grid-template-columns: minmax(0, 1fr); }
+}
