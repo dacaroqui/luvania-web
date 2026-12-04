@@ -8,7 +8,7 @@ const shortDayFormat = new Intl.DateTimeFormat("es-CO", { weekday: "long", day: 
 const pesos = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
 const weekdays = ["L", "M", "X", "J", "V", "S", "D"];
 
-export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTime, preferred = false, branchName, offerDays = [], programPrice, directBooking = false }: {
+export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTime, preferred = false, branchName, today, offerDays = [], programPrice, directBooking = false }: {
   view: "fecha" | "hora";
   dates: string[];
   day: string | null;
@@ -18,6 +18,7 @@ export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTi
   onTime: (id: string) => void;
   preferred?: boolean;
   branchName?: string;
+  today?: string;
   offerDays?: string[];
   directBooking?: boolean;
   programPrice?: { name: string; cash: number; financed?: number };
@@ -33,15 +34,14 @@ export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTi
   const days = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
   const offset = (first.getUTCDay() + 6) % 7;
   const selected = day ? shortDayFormat.format(dateFor(day)) : "";
+  const monthHasOffer = offerDays.some((date) => date.startsWith(month));
   const hasSelectedOffer = Boolean(day && offerDays.includes(day));
 
   return (
     <div className="vx-booking-calendar">
       {view === "fecha" ? (
         <fieldset className="vx-field" aria-label={preferred ? "Fecha preferida" : directBooking ? "Fecha de la cita" : "Fecha de la videollamada"}>
-          {offerDays.some((date) => date.startsWith(month)) && (
-            <BookingReward detail={directBooking ? "Elige una fecha marcada para consultar los cupos de la promoción." : "Elige una fecha marcada y confirma por WhatsApp."} />
-          )}
+          {monthHasOffer && <BookingReward detail="Elige una fecha verde y reclama tu regalo el día de tu cita." />}
           <div className="vx-calendar">
             <div className="vx-calendar-month">
               <button type="button" aria-label="Mes anterior" disabled={monthIndex === 0}
@@ -56,11 +56,12 @@ export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTi
               {Array.from({ length: days }, (_, index) => {
                 const number = index + 1;
                 const date = `${month}-${String(number).padStart(2, "0")}`;
-                const hasOffer = offerDays.includes(date) && dates.includes(date);
+                const available = dates.includes(date);
+                const hasOffer = available && offerDays.includes(date);
                 return (
                   <button key={date} type="button"
                     aria-label={dayFormat.format(dateFor(date)) + (hasOffer ? ", 20 % de descuento más regalo" : "")}
-                    disabled={!dates.includes(date)} aria-pressed={date === day}
+                    disabled={!available} aria-pressed={date === day} aria-current={date === today ? "date" : undefined}
                     className={hasOffer ? "vx-calendar-offer-day" : undefined} onClick={() => onDay(date)}>
                     {number}
                     {hasOffer && <small aria-hidden="true">−20 %</small>}
@@ -69,6 +70,13 @@ export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTi
               })}
             </div>
           </div>
+          {today && (
+            <ul className="vx-calendar-legend" aria-label="Colores del calendario">
+              {monthHasOffer && <li data-tone="offer">20 % menos + regalo</li>}
+              <li data-tone="regular">Tarifa regular</li>
+              <li data-tone="unavailable">Sin horarios</li>
+            </ul>
+          )}
           {programPrice && (
             <details className="vx-optional">
               <summary>Ver precio de referencia del tratamiento</summary>
@@ -83,7 +91,7 @@ export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTi
             <time dateTime={day}>{selected}</time>
             {!preferred && <span>· Hora de Bogotá</span>}
           </p>
-          {hasSelectedOffer && <BookingReward detail={directBooking ? "Reserva tu valoración y consulta cómo reclamar el regalo en la sede." : "Confirma tu cita y tu regalo por WhatsApp."} />}
+          {hasSelectedOffer && <BookingReward detail={directBooking ? "Confirma tu cita y reclama tu regalo al llegar." : "Confirma por WhatsApp y reclama tu regalo al llegar."} />}
           {times.length ? (
             <div className="vx-time-grid">
               {times.map(({ id, label }) => (

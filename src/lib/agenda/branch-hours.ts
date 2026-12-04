@@ -37,6 +37,10 @@ function localTime(at: Date) {
   return { date: [parts.year, parts.month, parts.day].join("-"), minute: Number(parts.hour) * 60 + Number(parts.minute) };
 }
 
+export function bogotaDay(at = new Date()): string {
+  return localTime(at).date;
+}
+
 export function nextTwoBogotaDays(at = new Date()): string[] {
   const start = dateFor(localTime(at).date).getTime();
   return [1, 2].map((offset) => new Date(start + offset * 86_400_000).toISOString().slice(0, 10));
