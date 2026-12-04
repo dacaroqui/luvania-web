@@ -6,10 +6,8 @@
   color: #352620;
 }
 
-.compact { margin-block-end: 1.65rem; padding: .25rem 0 .15rem; }
 .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem 1rem; }
 .header h2 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.9rem); line-height: 1.05; }
-.compact .header h2 { font-size: clamp(1.45rem, 3vw, 2.35rem); }
 .controls { display: flex; align-items: center; gap: .4rem; }
 .controls button {
   display: grid;
@@ -72,7 +70,8 @@
   transform: translate3d(var(--shift), 0, var(--distance)) rotateY(var(--angle)) scale(var(--scale));
   transition: transform .68s cubic-bezier(.23,.72,.22,1), opacity .46s ease, visibility .46s;
 }
-.card img {
+.card img,
+.stripCard img {
   width: 100%;
   max-height: 3.2rem;
   object-fit: contain;
@@ -118,4 +117,49 @@
 @media (prefers-reduced-motion: reduce) {
   .card { transition: none; }
   .controls .toggle { display: none; }
+}
+
+.strip {
+  --strip-gap: clamp(.45rem, 1.2vw, .75rem);
+  position: relative;
+  margin-top: .85rem;
+}
+.strip + :global(.featured-treatments) { margin-block-start: .95rem; }
+.stripViewport {
+  overflow: hidden;
+  padding-block: .2rem;
+  mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+}
+.stripTrack { display: flex; width: max-content; animation: brand-strip 38s linear infinite; }
+.stripGroup {
+  display: flex;
+  flex: none;
+  gap: var(--strip-gap);
+  margin: 0;
+  padding: 0 var(--strip-gap) 0 0;
+  list-style: none;
+}
+.stripCard {
+  display: grid;
+  place-items: center;
+  width: clamp(6.6rem, 12vw, 9.1rem);
+  height: clamp(2.65rem, 4.1vw, 3.25rem);
+  padding: .25rem .65rem;
+  border: 1px solid #e5d5c5;
+  border-radius: .62rem;
+  background: #fbf5ea;
+}
+.stripCard img { height: 100%; max-height: 2.3rem; }
+.stripToggle { position: absolute; z-index: 1; inset: 0; width: 100%; border-radius: .6rem; }
+.stripToggle:focus-visible { outline: 2px solid #8d4e39; outline-offset: 2px; }
+.stripTrack[data-paused="true"],
+.strip:has(.stripToggle:focus-visible) .stripTrack { animation-play-state: paused; }
+@media (hover: hover) {
+  .strip:hover .stripTrack { animation-play-state: paused; }
+}
+@keyframes brand-strip { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .stripToggle, .stripGroup[aria-hidden="true"] { display: none; }
+  .stripViewport { overflow-x: auto; mask-image: none; scrollbar-width: none; }
+  .stripTrack { animation: none; }
 }
