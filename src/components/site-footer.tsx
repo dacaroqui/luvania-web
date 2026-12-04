@@ -1,9 +1,16 @@
+"use client";
+
+import { landingDefaultProfiles } from "@/data/landings/default-profiles";
+import { usePathname } from "next/navigation";
 import { LogoLockup } from "./logo-lockup";
 import { legalDocs, site } from "@/data/site";
 import { sedes } from "@/data/sedes";
 import Link from "next/link";
 
 export function SiteFooter() {
+  const pathname = usePathname().replace(/\/$/, "");
+  if (pathname === "/lp/gracias" || Object.hasOwn(landingDefaultProfiles, pathname)) return null;
+
   return (
     <footer className="site-footer relative z-[1] mt-20 border-t border-line bg-ink text-cream">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 md:grid-cols-4">

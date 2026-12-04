@@ -3,16 +3,16 @@ import { Breadcrumbs, breadcrumbLd } from "@/components/breadcrumbs";
 import { JsonLd } from "@/components/json-ld";
 import { TreatmentCard } from "@/components/treatment-card";
 import { TreatmentView } from "@/components/treatment-view";
-import { FichaAddButton, FichaTabs } from "@/components/treatment-ficha";
+import { FichaSedeOffers, FichaTabs } from "@/components/treatment-ficha";
 import { Valoracion } from "@/components/valoracion";
 import { getTreatment, isIndexable, relatedTreatments, treatments } from "@/data";
 import { getGuide, readingMinutes } from "@/data/guides";
-import { discountPercent, offerForTreatment } from "@/data/offers";
-import { priceCaption, purchaseTerms } from "@/data/purchase";
+import { offerForTreatment } from "@/data/offers";
+import { shopProduct } from "@/data/shop";
+
 import { resolveSedes } from "@/data/sedes";
 import { site } from "@/data/site";
 import { especialidadBySlug, needById, zoneById } from "@/data/taxonomy";
-import { cop } from "@/lib/format";
 import { needPages, zonePages } from "@/lib/hubs";
 import { publicText } from "@/lib/public-copy";
 import { guideSentence, relatedGuides } from "@/lib/guide-links";
@@ -67,6 +67,23 @@ function BenefitIcon({ index }: { index: number }) {
   );
 }
 
+const detailIcons = {
+  audience: "M15 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM5 20v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2",
+  caution: "M12 3 3 7v5c0 4 4 7 9 9 5-2 9-5 9-9V7l-9-4Zm0 5v4m0 4h.01",
+  time: "M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z",
+  procedure: "M5 4h14v16H5zM9 9h6m-6 6h6",
+  care: "M20 9c0 4-8 10-8 10S4 13 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1Z",
+};
+
+function DetailHeading({ icon, children }: { icon: keyof typeof detailIcons; children: string }) {
+  return (
+    <h2 className="display ficha-detail-heading">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={detailIcons[icon]} /></svg>
+      {children}
+    </h2>
+  );
+}
+
 function NameList({ items }: { items: { name: string; href?: string }[] }) {
   if (items.length === 0) return null;
   return (
@@ -110,14 +127,6 @@ export default async function TratamientoPage({ params }: { params: Promise<Para
     : [];
   const showHow = Boolean(procedimiento || video);
   const offer = offerForTreatment(treatment.slug);
-  const percent = offer && !offer.priceBeforeSuspicious ? discountPercent(offer) : null;
-  const promoLabel = offer
-    ? offer.priceBeforeSuspicious
-      ? cop(offer.priceNow)
-      : `${cop(offer.priceNow)}, antes ${cop(offer.priceBefore)}`
-    : undefined;
-  const terms = purchaseTerms(treatment.slug);
-  const caption = priceCaption(terms.tipoPrecio);
   const zones = treatment.zones.map((id) => ({
     name: zoneById(id)?.name ?? id,
     href: zoneHref.has(id) ? `/zonas/${id}` : undefined,
@@ -126,7 +135,11 @@ export default async function TratamientoPage({ params }: { params: Promise<Para
     name: needById(id)?.name ?? id,
     href: needHref.has(id) ? `/necesidades/${id}` : undefined,
   }));
-  const sedes = resolveSedes().map((sede) => ({ name: sede.name, href: `/sedes/${sede.slug}` }));
+  const locations = resolveSedes();
+  const sedes = locations.map((sede) => ({ name: sede.name, href: `/sedes/${sede.slug}` }));
+  const sedeOffers = (verified || offer) ? locations.map(({ slug, name }) => ({
+    slug, name, product: shopProduct(treatment.slug, slug) ?? null,
+  })) : [];
   const related = verified ? relatedTreatments(treatment).filter((item) => item.status === "VERIFIED").slice(0, 3) : [];
   const guide = getGuide(treatment.slug);
   const showGuide = Boolean(guide && clinicalVisible(guide.medicalReview));
@@ -138,7 +151,6 @@ export default async function TratamientoPage({ params }: { params: Promise<Para
           .map((id) => guide.blocks.find((block) => block.id === id && block.card))
           .filter((block): block is NonNullable<typeof block> => Boolean(block))
       : [];
-  const heroBenefits = beneficios.slice(0, 4);
 
   const sections = [
     showHow ? { id: "como-funciona", label: "Cómo funciona" } : null,
@@ -200,7 +212,7 @@ export default async function TratamientoPage({ params }: { params: Promise<Para
             <h1 className="display">{treatment.name}</h1>
             {summary ? <p className="ficha-summary">{summary}</p> : null}
             <div className="ficha-hero-actions">
-              <BookButton tratamiento={treatment.name} tratamientoId={treatment.slug} necesidad={treatment.needs[0]} promo={promoLabel}>Agenda tu valoración</BookButton>
+              <BookButton tratamiento={treatment.name} tratamientoId={treatment.slug} necesidad={treatment.needs[0]}>Agenda tu valoración</BookButton>
               {showHow ? (
                 <a className="ficha-how" href="#como-funciona">
                   <span className="ficha-play" aria-hidden="true">
@@ -213,16 +225,6 @@ export default async function TratamientoPage({ params }: { params: Promise<Para
                 </a>
               ) : null}
             </div>
-            {heroBenefits.length ? (
-              <ul className="ficha-hero-benefits">
-                {heroBenefits.map((item, index) => (
-                  <li key={item}>
-                    <BenefitIcon index={index} />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
           </div>
           <div className="ficha-hero-visual">
             <div className="ficha-portrait">
@@ -243,18 +245,12 @@ export default async function TratamientoPage({ params }: { params: Promise<Para
         <FichaTabs items={sections} />
         <aside className="ficha-aside">
           <div className="ficha-price glass">
-            {offer && percent ? <p className="ficha-discount">{percent}% de descuento</p> : null}
-            {offer ? (
-              <>
-                <p className="ficha-amount">{cop(offer.priceNow)}</p>
-                {caption ? <p className="ficha-caption">{caption}</p> : null}
-                <p className="ficha-validity">Sujeto a valoración y vigencia.</p>
-              </>
+            {sedeOffers.length ? (
+              <FichaSedeOffers rows={sedeOffers} slug={treatment.slug} nombre={treatment.name} />
             ) : null}
-            <BookButton className="btn-coral ficha-book" tratamiento={treatment.name} tratamientoId={treatment.slug} necesidad={treatment.needs[0]} promo={promoLabel}>
+            <BookButton className="btn-coral ficha-book" tratamiento={treatment.name} tratamientoId={treatment.slug} necesidad={treatment.needs[0]}>
               Agenda tu valoración
             </BookButton>
-            {offer ? <FichaAddButton slug={treatment.slug} nombre={treatment.name} /> : null}
             <ul className="ficha-meta">
               {zones.length ? (
                 <li>
@@ -303,35 +299,29 @@ export default async function TratamientoPage({ params }: { params: Promise<Para
 
         <div className="ficha-main">
           {showHow ? (
-            <section id="como-funciona" className="ficha-block">
+            <section id="como-funciona" className="ficha-block" data-reveal>
               <h2 className="display">Cómo funciona</h2>
-              {procedimiento ? <p>{procedimiento}</p> : null}
+              <TreatmentCopy text={procedimiento} label="Ver detalles del procedimiento" />
               {video ? <VideoBlock src={video} name={treatment.name} /> : null}
             </section>
           ) : null}
 
           {queEs ? (
-            <section id="que-es" className="ficha-block ficha-que">
+            <section id="que-es" className="ficha-block ficha-que ficha-que-text" data-reveal>
               <div>
                 <h2 className="display">Qué es</h2>
-                <p>{queEs}</p>
+                <TreatmentCopy text={queEs} />
                 {showGuide ? <GuideLink slug={treatment.slug} anchor="que-es" /> : null}
               </div>
-              {treatment.image ? (
-                <figure>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={treatment.image} alt="" width={960} height={640} />
-                </figure>
-              ) : null}
             </section>
           ) : null}
 
           {beneficios.length ? (
-            <section id="beneficios" className="ficha-block ficha-beneficios">
+            <section id="beneficios" className="ficha-block ficha-beneficios" data-reveal>
               <h2 className="display">Beneficios</h2>
               <ul>
                 {beneficios.map((item, index) => (
-                  <li key={item}>
+                  <li key={item} data-reveal data-pointer>
                     <BenefitIcon index={index} />
                     <span>{item}</span>
                   </li>
@@ -343,15 +333,15 @@ export default async function TratamientoPage({ params }: { params: Promise<Para
           {paraQuien || riesgos ? (
             <div className="ficha-pair">
               {paraQuien ? (
-                <section id="para-quien" className="ficha-card">
-                  <h2 className="display">¿Para quién es?</h2>
-                  <p>{paraQuien}</p>
+                <section id="para-quien" className="ficha-card ficha-detail-card" data-reveal>
+                  <DetailHeading icon="audience">¿Para quién es?</DetailHeading>
+                  <TreatmentCopy text={paraQuien} />
                 </section>
               ) : null}
               {riesgos ? (
-                <section id="riesgos" className="ficha-card ficha-card-soft">
-                  <h2 className="display">Riesgos y contraindicaciones</h2>
-                  <p>{riesgos}</p>
+                <section id="riesgos" className="ficha-card ficha-detail-card is-caution" data-reveal>
+                  <DetailHeading icon="caution">Riesgos y contraindicaciones</DetailHeading>
+                  <TreatmentCopy text={riesgos} label="Ver todos los riesgos y contraindicaciones" />
                   {showGuide ? <GuideLink slug={treatment.slug} anchor="efectos" /> : null}
                 </section>
               ) : null}
@@ -361,18 +351,20 @@ export default async function TratamientoPage({ params }: { params: Promise<Para
           {clinicalCards
             .filter((block) => block.id === "procedimiento")
             .map((block) => (
-              <section key={block.id} id="procedimiento" className="ficha-card ficha-card-soft">
-                <h2 className="display">Cómo es el procedimiento</h2>
-                <p>{block.card}</p>
+              <section key={block.id} id="procedimiento" className="ficha-card ficha-detail-card" data-reveal>
+                <DetailHeading icon="procedure">Cómo es el procedimiento</DetailHeading>
+                <TreatmentCopy text={block.card} />
                 <GuideLink slug={treatment.slug} anchor={block.id} />
               </section>
             ))}
 
           {sesiones || duracion ? (
-            <section id="sesiones" className="ficha-card">
-              <h2 className="display">Sesiones y duración</h2>
-              {sesiones ? <p>{sesiones}</p> : null}
-              {duracion ? <p>{duracion}</p> : null}
+            <section id="sesiones" className="ficha-card ficha-detail-card is-timing" data-reveal>
+              <DetailHeading icon="time">Sesiones y duración</DetailHeading>
+              <dl className="ficha-session-facts">
+                {sesiones ? <div><dt>Sesiones</dt><dd>{sesiones}</dd></div> : null}
+                {duracion ? <div><dt>Duración</dt><dd>{duracion}</dd></div> : null}
+              </dl>
               {showGuide ? <GuideLink slug={treatment.slug} anchor="sesiones" /> : null}
             </section>
           ) : null}
@@ -380,22 +372,22 @@ export default async function TratamientoPage({ params }: { params: Promise<Para
           {clinicalCards
             .filter((block) => block.id !== "procedimiento")
             .map((block) => (
-              <section key={block.id} id={block.id} className="ficha-card">
-                <h2 className="display">
+              <section key={block.id} id={block.id} className={`ficha-card ficha-detail-card ${block.id === "efectos" ? "is-caution" : "is-timing"}`} data-reveal>
+                <DetailHeading icon={block.id === "efectos" ? "caution" : "care"}>
                   {block.id === "preparacion"
                     ? "Cuidados antes"
                     : block.id === "cuidados"
                       ? "Cuidados después"
                       : "Efectos y contraindicaciones"}
-                </h2>
-                <p>{block.card}</p>
+                </DetailHeading>
+                <TreatmentCopy text={block.card} />
                 {guide?.medicalReview === "pendiente" ? <p className="ficha-review-note">Contenido en revisión médica</p> : null}
                 <GuideLink slug={treatment.slug} anchor={block.id} />
               </section>
             ))}
 
           {showGuide && guide ? (
-            <section id="guia" className="ficha-guide-block glass">
+            <section id="guia" className="ficha-guide-block glass" data-reveal>
               <p className="ficha-guide-kicker">Guía completa</p>
               <h2 className="display">{guide.h1}</h2>
               <p className="ficha-guide-lead">{guide.description}</p>
@@ -406,16 +398,17 @@ export default async function TratamientoPage({ params }: { params: Promise<Para
           ) : null}
 
           {!showGuide && guideMatches.length ? (
-            <section id="guias" className="ficha-guide-block glass">
-              <p className="ficha-guide-kicker">Guías relacionadas</p>
-              <h2 className="display">De la misma zona</h2>
+            <section id="guias" className="ficha-guide-block glass" data-reveal>
+              <h2 className="display">Guías relacionadas</h2>
               <ul className="ficha-guide-list">
                 {guideMatches.map(({ guide: item }) => (
                   <li key={item.slug}>
                     <Link href={`/tratamientos/${item.slug}/guia`}>
-                      <span className="display">{item.h1}</span>
-                      <span>{item.description}</span>
-                      <span>{readingMinutes(item)} min de lectura</span>
+                      <h3 className="display">{item.h1}</h3>
+                      <p>{item.description}</p>
+                      <span className="ficha-guide-card-meta">
+                        {readingMinutes(item)} min de lectura <span aria-hidden="true">↗</span>
+                      </span>
                     </Link>
                   </li>
                 ))}
@@ -424,7 +417,7 @@ export default async function TratamientoPage({ params }: { params: Promise<Para
           ) : null}
 
           {faqs.length ? (
-            <section id="preguntas" className="ficha-block">
+            <section id="preguntas" className="ficha-block" data-reveal>
               <h2 className="display">Preguntas frecuentes</h2>
               <div className="ficha-faqs">
                 {faqs.map((faq) => (
@@ -460,15 +453,31 @@ export default async function TratamientoPage({ params }: { params: Promise<Para
         </section>
       ) : null}
 
-      <Valoracion layout="steps" />
+      <Valoracion tratamiento={treatment.name} tratamientoId={treatment.slug} necesidad={treatment.needs[0]} />
 
       <div className="ficha-mobile-bar">
-        {offer ? <p className="ficha-mobile-price">{cop(offer.priceNow)}</p> : null}
-        <BookButton className="btn-coral" tratamiento={treatment.name} tratamientoId={treatment.slug} necesidad={treatment.needs[0]} promo={promoLabel}>
+        {sedeOffers.length ? <a className="ficha-mobile-price" href="#precios-por-sede">Precios por sede</a> : null}
+        <BookButton className="btn-coral" tratamiento={treatment.name} tratamientoId={treatment.slug} necesidad={treatment.needs[0]}>
           Agenda tu valoración
         </BookButton>
       </div>
     </main>
+  );
+}
+
+function TreatmentCopy({ text, label = "Leer más" }: { text?: string; label?: string }) {
+  if (!text) return null;
+  const end = text.search(/[.!?](?=\s+[A-ZÁÉÍÓÚÑ¿¡])/);
+  if (text.length <= 220 || end < 45 || end > 220) return <p>{text}</p>;
+
+  return (
+    <>
+      <p>{text.slice(0, end + 1)}</p>
+      <details className="treatment-more">
+        <summary>{label}</summary>
+        <p>{text.slice(end + 1).trim()}</p>
+      </details>
+    </>
   );
 }
 

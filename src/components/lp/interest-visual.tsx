@@ -1,0 +1,34 @@
+"use client";
+
+import { interestComparisons } from "@/data/landings/interest-comparisons";
+import type { InterestLanding } from "@/data/landings/types";
+import { useAgenda } from "../providers";
+import { CompareSlider } from "./compare-slider";
+import { InterestComparisonFrame } from "./interest-comparison-frame";
+
+export function InterestVisual({ interest }: { interest: InterestLanding }) {
+  const { capillaryStyle: style } = useAgenda();
+  const consultation = interestComparisons[interest.slug]?.sheet === "consulta";
+  const bruxism = interest.slug === "bruxismo";
+  const caption = bruxism
+    ? "Ilustración de la mandíbula al apretar y al sonreír, con el músculo resaltado en rojo."
+    : consultation
+      ? "Antes y después de la orientación. Escena ilustrativa de una consulta."
+      : interest.slug === "hiperhidrosis"
+        ? "Ejemplo ilustrativo de manos húmedas y secas."
+        : "Ejemplo ilustrativo, no es un resultado de tratamiento.";
+
+  return (
+    <figure id="como-te-verias" className="lp-interest-visual lp-hair-stage">
+      <CompareSlider
+        before={<InterestComparisonFrame slug={interest.slug} style={style} side="antes" />}
+        after={<InterestComparisonFrame slug={interest.slug} style={style} side="despues" />}
+        label={bruxism ? "Comparar la mandíbula en tensión y la sonrisa de perfil" : `Comparar antes y después: ${interest.interest}`}
+        beforeLabel={bruxism ? "Antes · Tensión" : undefined}
+        afterLabel={bruxism ? "Después · Sonrisa" : undefined}
+        aspectRatio={1.5}
+      />
+      <figcaption className="lp-hair-caption">Desliza para comparar. {caption}</figcaption>
+    </figure>
+  );
+}

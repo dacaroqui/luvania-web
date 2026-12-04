@@ -1,3 +1,7 @@
+import { BrandCarousel } from "@/components/brand-carousel";
+import { CommercialCalendar } from "@/components/commercial-calendar";
+import { FeaturedTreatmentCarousel } from "@/components/featured-treatment-carousel";
+import { TreatmentCard } from "@/components/treatment-card";
 import { CatalogBrowser } from "@/components/catalog-browser";
 import { Breadcrumbs, breadcrumbLd } from "@/components/breadcrumbs";
 import { FlorLuvania } from "@/components/flor-luvania";
@@ -12,8 +16,19 @@ export const metadata = pageMeta({
   path: "/tratamientos",
 });
 
+const featuredSlugs = [
+  "hair-loss",
+  "toxina-botulinica-tipo-a",
+  "aumento-y-o-perfilamiento-de-labios",
+  "eliminar-ojeras",
+  "dermapen",
+  "limpieza-facial-profunda",
+];
+
 export default function TratamientosPage() {
   const products = commerceCatalog();
+  const productsBySlug = new Map(products.map((product) => [product.slug, product]));
+  const featured = featuredSlugs.flatMap((slug) => productsBySlug.get(slug) ?? []);
   const crumbs = [{ name: "Tratamientos", href: "/tratamientos" }];
 
   return (
@@ -27,9 +42,20 @@ export default function TratamientosPage() {
           <h1 className="display catalog-title">Tratamientos</h1>
           <p className="catalog-lead">{products.length} protocolos publicados.</p>
         </header>
-        <Suspense fallback={<p className="catalog-count">Cargando el catálogo…</p>}>
-          <CatalogBrowser products={products} />
-        </Suspense>
+        <BrandCarousel compact />
+        {featured.length > 0 && (
+          <FeaturedTreatmentCarousel items={featured.map((item) => ({
+            slug: item.slug,
+            name: item.nombre,
+            card: <TreatmentCard slug={item.slug} name={item.nombre} heading="h3" />,
+          }))} />
+        )}
+        <div id="catalogo" className="scroll-mt-24">
+          <Suspense fallback={<p className="catalog-count">Cargando el catálogo…</p>}>
+            <CatalogBrowser products={products} />
+          </Suspense>
+        </div>
+        <CommercialCalendar />
       </div>
     </main>
   );

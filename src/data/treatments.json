@@ -157,6 +157,7 @@
   },
   {
     "slug": "drenaje-linfatico",
+    "image": "/tratamientos/drenaje-linfatico.webp",
     "name": "Drenaje linfático",
     "especialidad": "obesidad-y-sobrepeso",
     "zones": [
@@ -204,11 +205,11 @@
     "placeholder": false,
     "placeholderNote": "",
     "inAudit44": true,
-    "status": "VERIFIED",
-    "image": "/tratamientos/drenaje-linfatico.webp"
+    "status": "VERIFIED"
   },
   {
     "slug": "lipomax",
+    "image": "/tratamientos/lipomax.webp",
     "name": "Lipomax",
     "especialidad": "obesidad-y-sobrepeso",
     "zones": [
@@ -254,8 +255,7 @@
     "placeholder": true,
     "placeholderNote": "Página de origen delgada. El mecanismo del equipo queda por confirmar.",
     "inAudit44": true,
-    "status": "VERIFIED",
-    "image": "/tratamientos/lipomax.webp"
+    "status": "VERIFIED"
   },
   {
     "slug": "velanova",
@@ -309,6 +309,7 @@
   },
   {
     "slug": "electroporacion",
+    "image": "/tratamientos/electroporacion.webp",
     "name": "Electroporación",
     "especialidad": "obesidad-y-sobrepeso",
     "zones": [
@@ -356,8 +357,7 @@
     "placeholder": true,
     "placeholderNote": "Página de origen delgada. No se publican parámetros del equipo.",
     "inAudit44": true,
-    "status": "VERIFIED",
-    "image": "/tratamientos/electroporacion.webp"
+    "status": "VERIFIED"
   },
   {
     "slug": "toxina-botulinica-tipo-a",
@@ -701,6 +701,7 @@
   },
   {
     "slug": "bolsas-en-los-ojos",
+    "image": "/tratamientos/bolsas-en-los-ojos.webp",
     "name": "Bolsas en los ojos",
     "especialidad": "estetica-facial",
     "zones": [
@@ -744,8 +745,7 @@
     "placeholder": false,
     "placeholderNote": "",
     "inAudit44": true,
-    "status": "VERIFIED",
-    "image": "/tratamientos/bolsas-en-los-ojos.webp"
+    "status": "VERIFIED"
   },
   {
     "slug": "lifting-facial",
@@ -892,7 +892,7 @@
     "placeholderNote": "La página original no tenía secciones y mezclaba el nombre con un slug «hombres».",
     "inAudit44": true,
     "status": "VERIFIED",
-    "image": "/tratamientos/perfilamiento-maxilar-hombres.webp"
+    "image": "/guias/perfil-mandibula-menton.webp"
   },
   {
     "slug": "hilos-tensores",
@@ -942,7 +942,7 @@
     "placeholderNote": "",
     "inAudit44": true,
     "status": "VERIFIED",
-    "image": "/tratamientos/hilos-tensores.webp"
+    "image": "/guias/consulta-hilos-tensores.webp"
   },
   {
     "slug": "dewlap-lipopapada-sin-cirugia",
@@ -991,10 +991,11 @@
     "placeholderNote": "",
     "inAudit44": true,
     "status": "VERIFIED",
-    "image": "/tratamientos/dewlap-lipopapada-sin-cirugia.webp"
+    "image": "/guias/perfil-contorno-bajo-menton.webp"
   },
   {
     "slug": "limpieza-facial-profunda",
+    "image": "/tratamientos/limpieza-facial-profunda.webp",
     "name": "Limpieza facial profunda",
     "especialidad": "estetica-facial",
     "zones": [
@@ -1038,11 +1039,11 @@
     "placeholder": false,
     "placeholderNote": "",
     "inAudit44": true,
-    "status": "VERIFIED",
-    "image": "/tratamientos/limpieza-facial-profunda.webp"
+    "status": "VERIFIED"
   },
   {
     "slug": "electroplasma",
+    "image": "/tratamientos/electroplasma.webp",
     "name": "Electroplasma",
     "especialidad": "estetica-facial",
     "zones": [
@@ -1087,8 +1088,7 @@
     "placeholder": false,
     "placeholderNote": "",
     "inAudit44": true,
-    "status": "VERIFIED",
-    "image": "/tratamientos/electroplasma.webp"
+    "status": "VERIFIED"
   },
   {
     "slug": "biorevitalizacion",
@@ -1143,6 +1143,7 @@
   },
   {
     "slug": "microdermoabrasion",
+    "image": "/tratamientos/microdermoabrasion.webp",
     "name": "Microdermoabrasión",
     "especialidad": "estetica-facial",
     "zones": [
@@ -1187,11 +1188,11 @@
     "placeholder": true,
     "placeholderNote": "Página de origen delgada. El tipo de equipo no estaba especificado.",
     "inAudit44": true,
-    "status": "VERIFIED",
-    "image": "/tratamientos/microdermoabrasion.webp"
+    "status": "VERIFIED"
   },
   {
     "slug": "diatermia",
+    "image": "/tratamientos/diatermia.webp",
     "name": "Diatermia",
     "especialidad": "estetica-facial",
     "zones": [
@@ -1237,8 +1238,7 @@
     "placeholder": false,
     "placeholderNote": "",
     "inAudit44": true,
-    "status": "VERIFIED",
-    "image": "/tratamientos/diatermia.webp"
+    "status": "VERIFIED"
   },
   {
     "slug": "porcelanizacion",
@@ -1290,6 +1290,7 @@
   },
   {
     "slug": "cromoterapia",
+    "image": "/tratamientos/cromoterapia.webp",
     "name": "Cromoterapia",
     "especialidad": "estetica-facial",
     "zones": [
@@ -1334,11 +1335,11 @@
     "placeholder": false,
     "placeholderNote": "",
     "inAudit44": true,
-    "status": "VERIFIED",
-    "image": "/tratamientos/cromoterapia.webp"
+    "status": "VERIFIED"
   },
   {
     "slug": "factores-de-crecimiento",
+    "image": "/tratamientos/factores-de-crecimiento.webp",
     "name": "Factores de crecimiento",
     "especialidad": "estetica-facial",
     "zones": [
@@ -1384,11 +1385,11 @@
     "placeholder": true,
     "placeholderNote": "Se solapa con Plasma virtual y Electroplasma. Falta la distinción oficial del protocolo.",
     "inAudit44": true,
-    "status": "VERIFIED",
-    "image": "/tratamientos/factores-de-crecimiento.webp"
+    "status": "VERIFIED"
   },
   {
     "slug": "collagen-therapy",
+    "image": "/tratamientos/collagen-therapy.webp",
     "name": "Collagen Therapy",
     "especialidad": "estetica-facial",
     "zones": [
@@ -1434,11 +1435,11 @@
     "placeholder": false,
     "placeholderNote": "",
     "inAudit44": true,
-    "status": "VERIFIED",
-    "image": "/tratamientos/collagen-therapy.webp"
+    "status": "VERIFIED"
   },
   {
     "slug": "peeling-ultrasonico",
+    "image": "/tratamientos/peeling-ultrasonico.webp",
     "name": "Peeling ultrasónico",
     "especialidad": "estetica-facial",
     "zones": [
@@ -1483,11 +1484,11 @@
     "placeholder": false,
     "placeholderNote": "",
     "inAudit44": true,
-    "status": "VERIFIED",
-    "image": "/tratamientos/peeling-ultrasonico.webp"
+    "status": "VERIFIED"
   },
   {
     "slug": "proface",
+    "image": "/tratamientos/proface.webp",
     "name": "Proface",
     "especialidad": "estetica-facial",
     "zones": [
@@ -1531,11 +1532,11 @@
     "placeholder": true,
     "placeholderNote": "Protocolo de marca con ficha delgada. Falta la secuencia oficial.",
     "inAudit44": true,
-    "status": "VERIFIED",
-    "image": "/tratamientos/proface.webp"
+    "status": "VERIFIED"
   },
   {
     "slug": "lipolisis-de-diodo-laser",
+    "image": "/tratamientos/lipolisis-de-diodo-laser.webp",
     "name": "Lipólisis de diodo láser",
     "especialidad": "estetica-corporal",
     "zones": [
@@ -1582,8 +1583,7 @@
     "placeholder": false,
     "placeholderNote": "",
     "inAudit44": true,
-    "status": "VERIFIED",
-    "image": "/tratamientos/lipolisis-de-diodo-laser.webp"
+    "status": "VERIFIED"
   },
   {
     "slug": "celulitis",
@@ -1686,6 +1686,7 @@
   },
   {
     "slug": "rejuvenecimiento-vaginal",
+    "image": "/tratamientos/rejuvenecimiento-vaginal.webp",
     "name": "Rejuvenecimiento íntimo",
     "especialidad": "estetica-corporal",
     "zones": [
@@ -1729,11 +1730,11 @@
     "placeholder": false,
     "placeholderNote": "",
     "inAudit44": true,
-    "status": "VERIFIED",
-    "image": "/tratamientos/rejuvenecimiento-vaginal.webp"
+    "status": "VERIFIED"
   },
   {
     "slug": "detoxificacion",
+    "image": "/tratamientos/detoxificacion.webp",
     "name": "Detoxificación",
     "especialidad": "estetica-corporal",
     "zones": [
@@ -1777,11 +1778,11 @@
     "placeholder": false,
     "placeholderNote": "",
     "inAudit44": true,
-    "status": "VERIFIED",
-    "image": "/tratamientos/detoxificacion.webp"
+    "status": "VERIFIED"
   },
   {
     "slug": "moldeo-corporal",
+    "image": "/tratamientos/moldeo-corporal.webp",
     "name": "Moldeo corporal",
     "especialidad": "estetica-corporal",
     "zones": [
@@ -1830,11 +1831,11 @@
     "placeholder": true,
     "placeholderNote": "Página de origen delgada. Falta el protocolo escrito de la metaloterapia.",
     "inAudit44": true,
-    "status": "VERIFIED",
-    "image": "/tratamientos/moldeo-corporal.webp"
+    "status": "VERIFIED"
   },
   {
     "slug": "corrientes-rusas",
+    "image": "/tratamientos/corrientes-rusas.webp",
     "name": "Corrientes rusas",
     "especialidad": "estetica-corporal",
     "zones": [
@@ -1881,11 +1882,11 @@
     "placeholder": true,
     "placeholderNote": "Página de origen delgada.",
     "inAudit44": true,
-    "status": "VERIFIED",
-    "image": "/tratamientos/corrientes-rusas.webp"
+    "status": "VERIFIED"
   },
   {
     "slug": "detox-therapy",
+    "image": "/tratamientos/detox-therapy.webp",
     "name": "Detox Therapy",
     "especialidad": "estetica-corporal",
     "zones": [
@@ -1930,11 +1931,11 @@
     "placeholder": true,
     "placeholderNote": "Solape de nombres con Detoxificación y Detox-Reductor.",
     "inAudit44": true,
-    "status": "VERIFIED",
-    "image": "/tratamientos/detox-therapy.webp"
+    "status": "VERIFIED"
   },
   {
     "slug": "ems-garden-sculpt",
+    "image": "/tratamientos/ems-garden-sculpt.webp",
     "name": "EMS Garden Sculpt",
     "especialidad": "estetica-corporal",
     "zones": [
@@ -1981,8 +1982,7 @@
     "placeholder": false,
     "placeholderNote": "",
     "inAudit44": true,
-    "status": "VERIFIED",
-    "image": "/tratamientos/ems-garden-sculpt.webp"
+    "status": "VERIFIED"
   },
   {
     "slug": "hair-loss",
@@ -2274,8 +2274,7 @@
     "placeholderNote": "Oferta sin página. Texto mínimo a propósito.",
     "inAudit44": false,
     "status": "NEEDS_REVIEW",
-    "neutralSummary": "Protocolo en revisión con dirección médica. Puedes agendar una valoración y el equipo te orienta, sin un precio ni un número de sesiones publicados aquí.",
-    "image": "/tratamientos/liporeductor.webp"
+    "neutralSummary": "Protocolo en revisión con dirección médica. Puedes agendar una valoración y el equipo te orienta, sin un precio ni un número de sesiones publicados aquí."
   },
   {
     "slug": "shock-therapy-bronce",
@@ -2324,8 +2323,7 @@
     "placeholderNote": "Oferta sin página.",
     "inAudit44": false,
     "status": "NEEDS_REVIEW",
-    "neutralSummary": "Protocolo en revisión con dirección médica. Puedes agendar una valoración y el equipo te orienta, sin un precio ni un número de sesiones publicados aquí.",
-    "image": "/tratamientos/shock-therapy-bronce.webp"
+    "neutralSummary": "Protocolo en revisión con dirección médica. Puedes agendar una valoración y el equipo te orienta, sin un precio ni un número de sesiones publicados aquí."
   },
   {
     "slug": "detox-reductor",
@@ -2374,8 +2372,7 @@
     "placeholderNote": "Oferta sin página. Solape de nombres por resolver.",
     "inAudit44": false,
     "status": "NEEDS_REVIEW",
-    "neutralSummary": "Protocolo en revisión con dirección médica. Puedes agendar una valoración y el equipo te orienta, sin un precio ni un número de sesiones publicados aquí.",
-    "image": "/tratamientos/detox-reductor.webp"
+    "neutralSummary": "Protocolo en revisión con dirección médica. Puedes agendar una valoración y el equipo te orienta, sin un precio ni un número de sesiones publicados aquí."
   },
   {
     "slug": "autosanguis",
@@ -2423,8 +2420,7 @@
     "placeholderNote": "Oferta sin página. Definición clínica pendiente.",
     "inAudit44": false,
     "status": "NEEDS_REVIEW",
-    "neutralSummary": "Protocolo en revisión con dirección médica. Puedes agendar una valoración y el equipo te orienta, sin un precio ni un número de sesiones publicados aquí.",
-    "image": "/tratamientos/autosanguis.webp"
+    "neutralSummary": "Protocolo en revisión con dirección médica. Puedes agendar una valoración y el equipo te orienta, sin un precio ni un número de sesiones publicados aquí."
   },
   {
     "slug": "dercelu",
@@ -2472,8 +2468,7 @@
     "placeholderNote": "Oferta sin página.",
     "inAudit44": false,
     "status": "NEEDS_REVIEW",
-    "neutralSummary": "Protocolo en revisión con dirección médica. Puedes agendar una valoración y el equipo te orienta, sin un precio ni un número de sesiones publicados aquí.",
-    "image": "/tratamientos/dercelu.webp"
+    "neutralSummary": "Protocolo en revisión con dirección médica. Puedes agendar una valoración y el equipo te orienta, sin un precio ni un número de sesiones publicados aquí."
   },
   {
     "slug": "rinomodelacion",
@@ -2520,8 +2515,7 @@
     "placeholderNote": "Borrador del gestor y oferta publicada, sin página pública. Texto inferido.",
     "inAudit44": false,
     "status": "NEEDS_REVIEW",
-    "neutralSummary": "Protocolo en revisión con dirección médica. Puedes agendar una valoración y el equipo te orienta, sin un precio ni un número de sesiones publicados aquí.",
-    "image": "/tratamientos/rinomodelacion.webp"
+    "neutralSummary": "Protocolo en revisión con dirección médica. Puedes agendar una valoración y el equipo te orienta, sin un precio ni un número de sesiones publicados aquí."
   },
   {
     "slug": "cavitacion",

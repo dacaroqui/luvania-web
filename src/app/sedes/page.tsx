@@ -1,7 +1,6 @@
 import { Breadcrumbs, breadcrumbLd } from "@/components/breadcrumbs";
 import { JsonLd } from "@/components/json-ld";
 import { sedes } from "@/data/sedes";
-import { sedeAlt, sedePhoto } from "@/data/sede-photos";
 import { isInternal } from "@/lib/public-copy";
 import { clampMeta, pageMeta } from "@/lib/seo";
 import Link from "next/link";
@@ -27,10 +26,8 @@ export default function SedesPage() {
         {sedes.map((sede) => (
           <li key={sede.slug}>
             <Link href={`/sedes/${sede.slug}`} className="sede-card block overflow-hidden">
-              {sedePhoto(sede.slug) ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={sedePhoto(sede.slug)} alt={sedeAlt(sede.slug)} className="aspect-[16/9] w-full object-cover" />
-              ) : null}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={sede.photo} alt={`Luvania ${sede.name}`} loading="lazy" decoding="async" className="aspect-[16/9] w-full object-cover" />
               <div className="p-6">
               <h2 className="display text-4xl">{sede.name}</h2>
               <p className="mt-2">{sede.address}</p>

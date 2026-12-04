@@ -6,7 +6,22 @@ export type LandingQuestion = {
   choices: LandingChoice[];
 };
 
+export type InterestLanding = {
+  slug: string;
+  interest: string;
+  heroTitle: string;
+  intro: string;
+  areas: string[];
+  image: string;
+  treatmentSlug?: string;
+  review: string;
+  benefit: string;
+  faqs: { q: string; a: string }[];
+  source?: string;
+};
+
 export type Landing = {
+  interest?: InterestLanding;
   slug: string;
   needId: string;
   treatmentSlug?: string;
@@ -17,8 +32,10 @@ export type Landing = {
   heroIntro?: string;
   /** `related` usa el tratamiento y sus relacionados. `all` usa las ofertas publicadas. */
   promoFilter: "related" | "all";
-  /** La simulación del navegador solo se enciende si el anuncio la tiene. Hoy es el filtro de densidad capilar. */
+  /** Activa la experiencia capilar y su comparador de ejemplo. */
   simulation: boolean;
+  /** Permite pausar la vista personal sin ocultar el comparador. */
+  showPersonalSimulation?: boolean;
   showResults: boolean;
   showDoctor: boolean;
   questions: LandingQuestion[];
