@@ -4819,10 +4819,18 @@ dialog.sheet.vx-dialog {
   .lp-hair-facts > section + section { border-top: 0; border-left: 1px solid rgb(129 82 59 / 0.17); padding: 0 0 0 1.3rem; }
 }
 .vx.is-dialog .vx-scroll {
-  scrollbar-width: none;
-  overscroll-behavior: contain;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #a76650 #f1e5d8;
 }
-.vx.is-dialog .vx-scroll::-webkit-scrollbar { display: none; }
+
+.vx.is-dialog .vx-scroll:focus-visible {
+  outline: 2px solid #8d3d2c;
+  outline-offset: -3px;
+}
 
 
 dialog.sheet.vx-dialog {
