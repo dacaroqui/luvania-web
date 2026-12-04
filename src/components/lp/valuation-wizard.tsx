@@ -799,16 +799,16 @@ export function ValuationWizard({
     if (interestPicker) {
       return (
         <fieldset className="vx-field" aria-labelledby="vx-question" aria-describedby={errors.mejorar ? "mejorar-error" : undefined}>
-          <div className="vx-cards vx-needs-grid">
+          <div className="vx-cards vx-interest-grid">
             {interestPicker.options.map((option) => (
               <button key={option.slug} type="button" aria-pressed={campaignInterest === option.slug}
                 className={campaignInterest === option.slug ? "is-on" : ""}
                 onClick={() => { setCampaignInterest(option.slug); setErrors({}); }}>
-                <span className="vx-need-thumb" aria-hidden="true">
-                  <Image src={option.image} alt="" width={56} height={56} sizes="56px" />
+                <span className="vx-interest-image" aria-hidden="true">
+                  <Image src={option.image} alt="" fill sizes="(min-width: 900px) 220px, (min-width: 540px) 300px, 46vw" />
+                  {campaignInterest === option.slug && <span className="vx-interest-checked">✓</span>}
                 </span>
-                <span>{option.label}</span>
-                {campaignInterest === option.slug && <i aria-hidden="true">✓</i>}
+                <span className="vx-interest-label">{option.label}</span>
               </button>
             ))}
           </div>
