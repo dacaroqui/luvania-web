@@ -800,7 +800,7 @@ export function ValuationWizard({
         <summary>{guided ? "Agregar otra necesidad" : "Elegir necesidades"}</summary>
         <fieldset className="vx-field" aria-describedby={errors.mejorar ? "mejorar-error" : undefined}>
           <legend>¿Qué te gustaría mejorar?</legend>
-          <div className="vx-cards">
+          <div className="vx-cards vx-needs-grid">
             {cards.map((need) => {
               const on = picked.includes(need.slug);
               return (
@@ -811,7 +811,7 @@ export function ValuationWizard({
                   aria-pressed={on}
                   onClick={() => setPicked(on ? picked.filter((id) => id !== need.slug) : [...picked, need.slug])}
                 >
-                  <NeedMark id={need.slug} />
+                  <NeedThumbnail id={need.slug} />
                   <span>{need.name}</span>
                   {on ? <i aria-hidden="true">✓</i> : null}
                 </button>
@@ -823,8 +823,9 @@ export function ValuationWizard({
               aria-pressed={picked.includes("otra")}
               onClick={() => setPicked(picked.includes("otra") ? picked.filter((id) => id !== "otra") : [...picked, "otra"])}
             >
-              <NeedMark id="otra" />
+              <NeedThumbnail id="otra" />
               <span>Otra necesidad</span>
+              {picked.includes("otra") ? <i aria-hidden="true">✓</i> : null}
             </button>
           </div>
           {renderFieldError({ id: "mejorar" })}
@@ -1146,20 +1147,25 @@ function ExperienceIcon({ id }: { id: string }) {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d={experienceIcons[id] ?? experienceIcons.mes} /></svg>;
 }
 
-function NeedMark({ id }: { id: string }) {
-  const path =
-    id === "manchas"
-      ? "M8 16c2-6 6-8 8-8s6 2 8 8-2 8-8 8-6-2-8-8Z"
-      : id === "flacidez"
-        ? "M6 18c4-6 8-6 12 0s8 6 12 0"
-        : id === "acne"
-          ? "M12 7a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM7 14a1.4 1.4 0 1 1 0 2.8A1.4 1.4 0 0 1 7 14ZM16 15a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2Z"
-          : id === "grasa-localizada"
-            ? "M8 10h8v8H8Z"
-            : "M12 6v12M6 12h12";
+const needImages: Partial<Record<string, string>> = {
+  "arrugas": "/tratamientos/toxina-botulinica-tipo-a.webp",
+  "flacidez": "/tratamientos/lifting-facial.webp",
+  "acne": "/tratamientos/acne.webp",
+  "manchas": "/landings/comparaciones/piel.webp",
+  "ojeras": "/tratamientos/eliminar-ojeras.webp",
+  "grasa-localizada": "/landings/abdomen.webp",
+  "celulitis": "/tratamientos/celulitis.webp",
+  "caida-cabello": "/tratamientos/hair-loss.webp",
+  "sudoracion": "/landings/hiperhidrosis.webp"
+};
+
+function NeedThumbnail({ id }: { id: string }) {
+  const src = Object.hasOwn(needImages, id) ? needImages[id] : undefined;
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d={path} />
-    </svg>
+    <span className="vx-need-thumb" aria-hidden="true">
+      {src ? <Image src={src} alt="" width={56} height={56} sizes="56px" /> : (
+        <svg viewBox="0 0 24 24" focusable="false"><path d="M12 6v12M6 12h12" /></svg>
+      )}
+    </span>
   );
 }
