@@ -500,3 +500,71 @@
 @media (max-width: 360px) {
   .vx .vx-needs-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.vx .vx-interest-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem;
+  padding: .15rem .15rem .3rem;
+}
+
+@media (min-width: 900px) {
+  .vx .vx-interest-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.vx .vx-interest-grid button {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: 0;
+  padding: 0;
+  border-radius: .9rem;
+  background: #fffdf9;
+}
+
+.vx-interest-image {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: .82rem .82rem 0 0;
+  background: #f6e9db;
+}
+
+.vx-interest-image img { object-fit: cover; object-position: center 40%; }
+
+.vx-interest-label {
+  align-self: center;
+  padding: .55rem .65rem .65rem;
+  color: #392b26;
+  font-size: clamp(.85rem, 1.5vw, 1rem);
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.vx .vx-interest-grid button[aria-pressed="true"] {
+  background: #f9ebe1;
+  border-color: #9b482f;
+  box-shadow: 0 0 0 1px #9b482f;
+}
+
+.vx-interest-checked {
+  position: absolute;
+  top: .45rem;
+  right: .45rem;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: #8d3d2c;
+  color: #fff;
+  font-size: .95rem;
+  font-weight: 700;
+}
+
+@media (hover: hover) {
+  .vx .vx-interest-grid button:hover { border-color: #a6543d; }
+}
