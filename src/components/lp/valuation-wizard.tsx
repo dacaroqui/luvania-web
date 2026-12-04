@@ -667,7 +667,12 @@ export function ValuationWizard({
           </div>
         </aside>
       ) : (
-        <aside className="vx-side">
+        <aside className="vx-side" onWheel={interestPicker && frame === "dialog" ? (event) => {
+          const content = scrollArea.current;
+          if (!content || !event.deltaY || event.ctrlKey) return;
+          const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? content.clientHeight : 1;
+          content.scrollTop += event.deltaY * unit;
+        } : undefined}>
           {/* provisional: stock */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={STEPS[step].photo} alt="" />
@@ -687,7 +692,10 @@ export function ValuationWizard({
           ))}
         </div>
         {!centerStep ? questionHeading : null}
-        <div className={`vx-scroll${frame !== "dialog" ? " thin-scroll" : ""}${centerStep ? " vx-scroll-centered" : ""}`} ref={scrollArea}>
+        <div className={`vx-scroll${frame !== "dialog" ? " thin-scroll" : ""}${centerStep ? " vx-scroll-centered" : ""}`}
+          ref={scrollArea} role={frame === "dialog" ? "region" : undefined}
+          aria-labelledby={frame === "dialog" ? "vx-question" : undefined}
+          tabIndex={frame === "dialog" ? 0 : undefined}>
           <div className="vx-question-content">
             {centerStep ? questionHeading : null}
             {phase === "recibida" ? (
