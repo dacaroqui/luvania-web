@@ -1,28 +1,39 @@
-const commercialEvents = [
-  { name: "Madrugón", start: "2026-12-07", end: "2026-12-08" },
-  { name: "Fuerzas Militares", start: "2026-12-12" },
-  { name: "Novenas / Primatón", start: "2026-12-14", end: "2026-12-25" },
-];
+import { commercialEventPath, commercialEvents, type CommercialEvent } from "@/data/commercial-events";
+import Image from "next/image";
+import Link from "next/link";
 
-const monthFormat = new Intl.DateTimeFormat("es-CO", {
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
+const fullDate = new Intl.DateTimeFormat("es-CO", {
+  day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
 });
+const shortDate = new Intl.DateTimeFormat("es-CO", {
+  day: "numeric", month: "long", timeZone: "UTC",
+});
+
+export function CommercialEventDates({ event }: { event: CommercialEvent }) {
+  const start = new Date(event.start);
+  return event.end ? (
+    <span>Del <time dateTime={event.start}>{shortDate.format(start)}</time> al <time dateTime={event.end}>{fullDate.format(new Date(event.end))}</time></span>
+  ) : <time dateTime={event.start}>{fullDate.format(start)}</time>;
+}
 
 export function CommercialCalendar() {
   return (
     <section className="commercial-calendar" id="calendario-comercial" aria-labelledby="commercial-calendar-title">
       <h2 id="commercial-calendar-title" className="display">Calendario comercial</h2>
-      <p>{monthFormat.format(new Date(commercialEvents[0].start))}</p>
-      <ul>
-        {commercialEvents.map(({ name, start, end }) => (
-          <li key={name}>
-            <span className="commercial-calendar-date" aria-label={end ? `Del ${Number(start.slice(-2))} al ${Number(end.slice(-2))}` : `Día ${Number(start.slice(-2))}`}>
-              <time dateTime={start}>{Number(start.slice(-2))}</time>
-              {end && <><span aria-hidden="true">–</span><time dateTime={end}>{Number(end.slice(-2))}</time></>}
-            </span>
-            <h3>{name}</h3>
+      <ul className="commercial-calendar-list">
+        {commercialEvents.map((event) => (
+          <li key={event.slug}>
+            <Link className="commercial-event-card" href={commercialEventPath(event.slug)}>
+              <div className="commercial-event-image">
+                <Image src={event.image} alt="" fill sizes="(max-width: 639px) 90vw, (max-width: 1024px) 33vw, 365px" />
+              </div>
+              <div className="commercial-event-copy">
+                <p className="commercial-event-date"><CommercialEventDates event={event} /></p>
+                <h3 className="display">{event.name}</h3>
+                <p>{event.summary}</p>
+                <span className="commercial-event-link" aria-hidden="true">Ver actividad <span>↗</span></span>
+              </div>
+            </Link>
           </li>
         ))}
       </ul>

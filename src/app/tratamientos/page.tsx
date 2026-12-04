@@ -42,13 +42,11 @@ export default function TratamientosPage() {
           <p className="catalog-lead">{products.length} protocolos publicados.</p>
         </header>
         {featured.length > 0 && (
-          <FeaturedTreatmentCarousel>
-            {featured.map((item) => (
-              <li key={item.slug}>
-                <TreatmentCard slug={item.slug} name={item.nombre} heading="h3" />
-              </li>
-            ))}
-          </FeaturedTreatmentCarousel>
+          <FeaturedTreatmentCarousel items={featured.map((item) => ({
+            slug: item.slug,
+            name: item.nombre,
+            card: <TreatmentCard slug={item.slug} name={item.nombre} heading="h3" />,
+          }))} />
         )}
         <div id="catalogo" className="scroll-mt-24">
           <Suspense fallback={<p className="catalog-count">Cargando el catálogo…</p>}>
