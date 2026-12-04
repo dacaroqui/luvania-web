@@ -104,6 +104,7 @@ export function ValuationWizard({
   initialSede = null,
   deliverWhatsapp = false,
   onClose,
+  interestPicker,
 }: {
   preview: boolean;
   needId: string;
@@ -119,7 +120,9 @@ export function ValuationWizard({
   initialSede?: string | null;
   deliverWhatsapp?: boolean;
   onClose?: () => void;
+  interestPicker?: { options: { slug: string; label: string; image: string }[]; select: (slug: string) => void };
 }) {
+  const [campaignInterest, setCampaignInterest] = useState("");
   const agenda = useMemo(() => createMockAgenda(preview), [preview]);
   const isCapillaryDialog = frame === "dialog" && path.replace(/\/$/, "") === `/lp/${caidaLanding.slug}`;
   const isGuidedFlow = (isCapillaryDialog && needId === caidaLanding.needId) || Boolean(interest);
@@ -574,6 +577,11 @@ export function ValuationWizard({
   }
 
   function advance() {
+    if (interestPicker) {
+      if (interestPicker.options.some((option) => option.slug === campaignInterest)) interestPicker.select(campaignInterest);
+      else setErrors({ mejorar: "Selecciona un interés para continuar." });
+      return;
+    }
     if (guidedQuestion && !answerOf(guidedQuestion.id).opciones.length) {
       setErrors({ [guidedQuestion.id]: "Selecciona una opción para continuar." });
       return;
@@ -788,6 +796,26 @@ export function ValuationWizard({
   }
 
   function renderStepOne() {
+    if (interestPicker) {
+      return (
+        <fieldset className="vx-field" aria-labelledby="vx-question" aria-describedby={errors.mejorar ? "mejorar-error" : undefined}>
+          <div className="vx-cards vx-needs-grid">
+            {interestPicker.options.map((option) => (
+              <button key={option.slug} type="button" aria-pressed={campaignInterest === option.slug}
+                className={campaignInterest === option.slug ? "is-on" : ""}
+                onClick={() => { setCampaignInterest(option.slug); setErrors({}); }}>
+                <span className="vx-need-thumb" aria-hidden="true">
+                  <Image src={option.image} alt="" width={56} height={56} sizes="56px" />
+                </span>
+                <span>{option.label}</span>
+                {campaignInterest === option.slug && <i aria-hidden="true">✓</i>}
+              </button>
+            ))}
+          </div>
+          {renderFieldError({ id: "mejorar" })}
+        </fieldset>
+      );
+    }
     const desde = byId("desde-cuando");
     const detalle = byId("zona");
     const guided = guidedHair || Boolean(origin);
