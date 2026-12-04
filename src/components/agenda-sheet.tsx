@@ -1,10 +1,11 @@
 "use client";
 
 import { catalog } from "@/data/catalog";
+import { landingDefaultProfiles } from "@/data/landings/default-profiles";
 import type { AgendaSede } from "@/data/types";
-import { extraNeedsFor, getLanding } from "@/data/landings";
+import { extraNeedsFor, getLanding, valuationInterests } from "@/data/landings";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CapillaryProfile } from "./lp/capillary-choice-art";
 import { ValuationWizard } from "./lp/valuation-wizard";
 
@@ -33,7 +34,10 @@ export function AgendaSheet({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
-  const path = usePathname() ?? "/";
+  const pathname = usePathname() ?? "/";
+  const [selection, setSelection] = useState<{ pathname: string; slug: string }>();
+  const selected = selection?.pathname === pathname ? selection.slug : undefined;
+  const path = selected ? `/lp/${selected}` : pathname;
   const slug = /^\/lp\/([^/]+)\/?$/.exec(path)?.[1];
   const landing = slug ? getLanding(slug) : undefined;
   const treatmentSlug = /^\/tratamientos\/([^/]+)\/?$/.exec(path)?.[1];
@@ -45,6 +49,16 @@ export function AgendaSheet({
       : null;
   const needId = necesidadId || treatment?.needs[0] || landing?.needId || "valoracion";
   const questions = landing?.needId === needId ? landing.questions : [];
+  const interestPicker = !origin && needId === "valoracion" ? {
+    options: valuationInterests,
+    select: (slug: string) => setSelection({ pathname, slug }),
+  } : undefined;
+  const selectedProfile = landingDefaultProfiles[path];
+
+  function close() {
+    setSelection(undefined);
+    onClose();
+  }
 
   useEffect(() => {
     const dialog = ref.current;
@@ -74,16 +88,17 @@ export function AgendaSheet({
       ref={ref}
       className="sheet agenda-dialog vx-dialog"
       aria-label={landing?.slug === "caida-del-cabello" ? "Prevaloración capilar" : "Agenda tu valoración"}
-      onClose={onClose}
+      onClose={close}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget) close();
       }}
     >
       {open ? (
         <ValuationWizard
           key={`${path}:${origin?.id ?? ""}:${needId}`}
           frame="dialog"
-          capillaryProfile={capillaryProfile}
+          capillaryProfile={selected && selectedProfile ? (selectedProfile === "femenino" ? "mujer" : "hombre") : capillaryProfile}
+          interestPicker={interestPicker}
           preview={preview}
           needId={needId}
           path={path}
@@ -95,7 +110,7 @@ export function AgendaSheet({
           promo={promoInicial}
           initialSede={sedeInicial ?? null}
           deliverWhatsapp
-          onClose={onClose}
+          onClose={close}
         />
       ) : null}
     </dialog>
