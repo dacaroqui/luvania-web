@@ -5,7 +5,7 @@ const base = "https://boalah.com/api/v1";
 const headers = {
   "Cache-Control": "no-store",
   "X-Robots-Tag": "noindex, nofollow, noarchive",
-  "Referrer-Policy": "no-referrer",
+  "Referrer-Policy": "same-origin",
   "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
 };
 const staffForm = `<form method="post"><label>Celular colombiano <input name="phone" type="tel" inputmode="numeric" autocomplete="off" maxlength="24" required></label>
