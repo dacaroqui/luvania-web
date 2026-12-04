@@ -252,7 +252,7 @@ export function ValuationWizard({
     ? nextTwoBogotaDays(bookingNow).filter((date) =>
       branchDays.includes(date) && (directBooking || preferredHours(branch.hours, date, bookingNow).length > 0))
     : [];
-  const bookingOffer = day && offerDays.includes(day) ? "20 % de descuento + regalo" : null;
+  const bookingOffer = day && offerDays.includes(day) ? "20 % de descuento + Glow facial de regalo" : null;
   const thanksPath = bookingOffer ? "/lp/gracias?regalo=1" : "/lp/gracias";
   const programPrice = appointmentPrices[path.replace(/\/$/, "")];
   const appointmentPreference = isGuidedFlow && branch && day
@@ -1056,7 +1056,7 @@ export function ValuationWizard({
   function renderStepFour() {
     return (
       <>
-        {bookingOffer && <BookingReward detail={directBooking ? "Confirma tu cita y reclama tu regalo al llegar." : "Confirma por WhatsApp y reclama tu regalo al llegar."} />}
+        {bookingOffer && <BookingReward detail={directBooking ? "Confirma tu cita y recibe tu Glow facial al llegar." : "Confirma por WhatsApp y recibe tu Glow facial al llegar."} />}
         <details className="vx-optional">
           <summary>Revisar mi solicitud</summary>
           <ul className="vx-summary">

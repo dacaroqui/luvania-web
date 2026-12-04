@@ -29,7 +29,7 @@ export default function RegalaLuvaniaPage() {
         <div className="gift-voucher-copy">
           <h1 className="display">Regala Luvania</h1>
           <p className="gift-voucher-intro">Un bono de regalo de Navidad para alguien especial.</p>
-          <p>Cuéntanos qué te gustaría regalar. Tu sede te ayudará a elegir el bono y coordinar la entrega.</p>
+          <p>Acuerda el bono con tu sede por WhatsApp. Cuando el equipo confirme el pago, recibirás un enlace para escribir el nombre de quien lo recibe y descargar o compartir tu tarjeta.</p>
           <a className="commercial-event-cta" href="#solicitar-bono">Solicitar bono de regalo</a>
         </div>
         <div className="gift-voucher-art">

@@ -8,7 +8,7 @@ export function BookingReward({ detail }: { detail: string }) {
         <path d="M28 22c-2-7-4-10-8-10-6 0-6 10 8 10Zm0 0c2-7 4-10 8-10 6 0 6 10-8 10Z" stroke="#873D2C" strokeWidth="2" strokeLinejoin="round" />
         <path d="M9 9v8m-4-4h8m34-8v8m-4-4h8m-2 26v6m-3-3h6" stroke="#A4562C" strokeWidth="1.5" strokeLinecap="round" />
       </svg>
-      <p><strong>Regalo + 20 % de descuento</strong><span>{detail}</span></p>
+      <p><strong>Glow facial de regalo + 20 % de descuento</strong><span>{detail}</span></p>
     </div>
   );
 }

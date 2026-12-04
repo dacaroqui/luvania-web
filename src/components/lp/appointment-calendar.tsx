@@ -41,7 +41,7 @@ export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTi
     <div className="vx-booking-calendar">
       {view === "fecha" ? (
         <fieldset className="vx-field" aria-label={preferred ? "Fecha preferida" : directBooking ? "Fecha de la cita" : "Fecha de la videollamada"}>
-          {monthHasOffer && <BookingReward detail="Elige una fecha verde y reclama tu regalo el día de tu cita." />}
+          {monthHasOffer && <BookingReward detail="Elige una fecha verde y recibe tu Glow facial el día de tu cita." />}
           <div className="vx-calendar">
             <div className="vx-calendar-month">
               <button type="button" aria-label="Mes anterior" disabled={monthIndex === 0}
@@ -60,7 +60,7 @@ export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTi
                 const hasOffer = available && offerDays.includes(date);
                 return (
                   <button key={date} type="button"
-                    aria-label={dayFormat.format(dateFor(date)) + (hasOffer ? ", 20 % de descuento más regalo" : "")}
+                    aria-label={dayFormat.format(dateFor(date)) + (hasOffer ? ", 20 % de descuento más un Glow facial de regalo" : "")}
                     disabled={!available} aria-pressed={date === day} aria-current={date === today ? "date" : undefined}
                     className={hasOffer ? "vx-calendar-offer-day" : undefined} onClick={() => onDay(date)}>
                     {number}
@@ -72,7 +72,7 @@ export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTi
           </div>
           {today && (
             <ul className="vx-calendar-legend" aria-label="Colores del calendario">
-              {monthHasOffer && <li data-tone="offer">20 % menos + regalo</li>}
+              {monthHasOffer && <li data-tone="offer">20 % menos + Glow facial</li>}
               <li data-tone="regular">Tarifa regular</li>
               <li data-tone="unavailable">Sin horarios</li>
             </ul>
@@ -91,7 +91,7 @@ export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTi
             <time dateTime={day}>{selected}</time>
             {!preferred && <span>· Hora de Bogotá</span>}
           </p>
-          {hasSelectedOffer && <BookingReward detail={directBooking ? "Confirma tu cita y reclama tu regalo al llegar." : "Confirma por WhatsApp y reclama tu regalo al llegar."} />}
+          {hasSelectedOffer && <BookingReward detail={directBooking ? "Confirma tu cita y recibe tu Glow facial al llegar." : "Confirma por WhatsApp y reclama tu regalo al llegar."} />}
           {times.length ? (
             <div className="vx-time-grid">
               {times.map(({ id, label }) => (
