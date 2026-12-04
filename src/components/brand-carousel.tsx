@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import styles from "./brand-carousel.module.css";
 
 const brands = [
@@ -17,13 +17,14 @@ const brands = [
   ["mesoject", "Mesoject"],
 ];
 
-export function BrandCarousel() {
+export function BrandCarousel({ compact = false }: { compact?: boolean }) {
+  const heading = useId();
   const [paused, setPaused] = useState(false);
 
   return (
-    <section data-tone="cream" className={styles.section} aria-labelledby="brand-carousel">
+    <section data-tone="cream" className={compact ? `${styles.section} ${styles.compact}` : styles.section} aria-labelledby={heading}>
       <div className={styles.header}>
-        <h2 id="brand-carousel" className="display">Marcas y tecnologías</h2>
+        <h2 id={heading} className="display">Marcas y tecnologías de Luvania</h2>
         <button type="button" className={styles.toggle} onClick={() => setPaused(!paused)}>
           {paused ? "Reanudar" : "Pausar"}
         </button>

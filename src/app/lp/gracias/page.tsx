@@ -23,7 +23,7 @@ export default async function ThanksPage({ searchParams }: {
           <p>{confirmed ? "Tu cita quedó registrada. Nos vemos en Luvania." : "Envía el mensaje de WhatsApp para que tu sede confirme la cita."}</p>
           <ul className={styles.steps}>
             <li><strong>Llega 15 minutos antes</strong><span>Así podrás disfrutar la experiencia con calma.</span></li>
-            {reward && <li><strong>Reclama tu regalo</strong><span>Te lo entregaremos en la sede el día de tu cita.</span></li>}
+            {reward && <li><strong>Reclama tu Glow facial de regalo</strong><span>Te esperamos en la sede para disfrutarlo el día de tu cita.</span></li>}
           </ul>
           <p className={styles.sendoff}>¡Te esperamos!</p>
         </div>

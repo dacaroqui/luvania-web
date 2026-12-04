@@ -31,3 +31,13 @@
   .track { width: auto; animation: none; }
   .logos { width: 100%; flex-wrap: wrap; justify-content: center; padding: 0; }
 }
+
+.compact {
+  margin-block: 0 1.8rem;
+  padding: 1.1rem 0 .85rem;
+  border-radius: 1rem;
+}
+.compact .header { margin-bottom: .45rem; padding-inline: 1rem; }
+.compact .header h2 { font-size: clamp(1.25rem, 2.8vw, 1.7rem); }
+.compact .logos li { width: clamp(5.4rem, 11vw, 7rem); min-height: 2.85rem; }
+.compact .logos img { height: 2.3rem; }

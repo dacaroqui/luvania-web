@@ -1,3 +1,4 @@
+import { BrandCarousel } from "@/components/brand-carousel";
 import { CommercialCalendar } from "@/components/commercial-calendar";
 import { FeaturedTreatmentCarousel } from "@/components/featured-treatment-carousel";
 import { TreatmentCard } from "@/components/treatment-card";
@@ -48,6 +49,7 @@ export default function TratamientosPage() {
             card: <TreatmentCard slug={item.slug} name={item.nombre} heading="h3" />,
           }))} />
         )}
+        <BrandCarousel compact />
         <div id="catalogo" className="scroll-mt-24">
           <Suspense fallback={<p className="catalog-count">Cargando el catálogo…</p>}>
             <CatalogBrowser products={products} />

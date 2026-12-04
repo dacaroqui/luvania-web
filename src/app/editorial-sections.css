@@ -887,3 +887,31 @@
 .featured-treatments-rail [data-position="1"] .catalog-card-copy { padding-inline-start: 2.15rem; }
 .featured-treatments-rail [data-position="-2"] .catalog-card-copy { padding-inline-end: 3.4rem; }
 .featured-treatments-rail [data-position="2"] .catalog-card-copy { padding-inline-start: 3.4rem; }
+
+.gift-voucher-art-personal .gift-voucher-card {
+  width: min(92%, 27rem);
+  justify-items: center;
+  gap: .55rem;
+  rotate: 0deg;
+  text-align: center;
+  padding: clamp(1.15rem, 3vw, 1.8rem);
+  overflow-wrap: anywhere;
+}
+.gift-voucher-art-personal .gift-voucher-card strong { line-height: 1.08; }
+.gift-voucher-art-personal .gift-voucher-card span { font-weight: 650; }
+.gift-voucher-art-personal .gift-voucher-card small { font-size: .72rem; }
+.gift-voucher-compose form { margin-top: 1.15rem; }
+.gift-voucher-compose label { display: block; font-weight: 700; }
+.gift-voucher-compose input {
+  width: 100%;
+  max-width: 24rem;
+  min-height: 2.75rem;
+  margin-top: .35rem;
+  padding: .5rem .75rem;
+  border: 1px solid #b78c78;
+  border-radius: .6rem;
+  background: #fffaf4;
+}
+.gift-voucher-compose button:disabled { opacity: .58; }
+.gift-voucher-export { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .85rem; }
+.gift-voucher-export :is(a, button) { border: 1px solid #a67563; border-radius: 2rem; padding: .5rem .75rem; color: #743e2e; font-size: .85rem; font-weight: 700; }
