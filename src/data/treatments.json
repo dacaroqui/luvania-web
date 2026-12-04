@@ -384,6 +384,10 @@
     "duracion": "El efecto suele apreciarse en unos días y no es permanente. El plazo exacto de mantenimiento lo define el médico.",
     "faqs": [
       {
+        "q": "¿Cómo se confirma el precio de la toxina botulínica?",
+        "a": "Consulta el valor publicado para tu sede. En la valoración, el médico define la dosis y los puntos de aplicación. Antes de reservar el procedimiento, confirma con la sede qué cubre el valor publicado y cuál sería el precio para tu plan."
+      },
+      {
         "q": "¿Me va a quedar la cara quieta?",
         "a": "La intención es modular el músculo, no borrar el gesto. Eso se acuerda antes."
       },
@@ -871,6 +875,10 @@
     "duracion": "Se ve una diferencia al terminar, con posible inflamación. El mantenimiento depende del hialurónico usado.",
     "faqs": [
       {
+        "q": "¿Qué me deben explicar en la valoración de perfilamiento maxilar?",
+        "a": "Pide que te expliquen qué parte del contorno se busca definir al verte de frente y de perfil, qué plan consideran para tu caso y cuál sería su costo. Confirma qué cuidados y controles se contemplan antes de decidir."
+      },
+      {
         "q": "¿Solo es para hombres?",
         "a": "No. El nombre del enlace antiguo decía hombres. La técnica es de contorno facial."
       },
@@ -918,8 +926,16 @@
     ],
     "paraQuien": "Flacidez leve o moderada, con piel que todavía tiene qué reposicionar. Embarazo, infección o expectativas de un lifting de quirófano se conversan antes.",
     "sesiones": "TODO: confirmar cuántos hilos y cuántas sesiones de mantenimiento. La aplicación facial suele durar entre 30 y 60 minutos.",
-    "duracion": "La web anterior estimaba la reabsorción entre 1 y 2 años, según la persona. Es una referencia, no una vigencia firmada.",
+    "duracion": "Los hilos son reabsorbibles. La duración esperada del efecto se conversa en la valoración.",
     "faqs": [
+      {
+        "q": "¿Cuánto dura el efecto de los hilos tensores?",
+        "a": "La aplicación facial suele durar entre 30 y 60 minutos. Ese es el tiempo de la cita. Los hilos son reabsorbibles y la ficha no publica un plazo fijo para la duración del efecto. Pregunta en la valoración qué duración esperan en tu caso."
+      },
+      {
+        "q": "¿Qué incluye el precio publicado de los hilos tensores?",
+        "a": "La ficha muestra el valor por sede. Para saber qué cubre, confirma con la sede el alcance del procedimiento y pregunta si la valoración y los controles se cobran aparte."
+      },
       {
         "q": "¿Se ven los hilos?",
         "a": "No deberían verse. Si hay un pliegue o un hilo palpable, se controla."
@@ -970,6 +986,10 @@
     "duracion": "La web anterior prometía plazos de días o dos semanas en artículos. Esos plazos no se sostienen aquí.",
     "faqs": [
       {
+        "q": "¿En qué se diferencian la papada y la pérdida de definición mandibular?",
+        "a": "La papada se refiere a lo que se ve debajo de la mandíbula. En la valoración se revisa si predomina la grasa, la piel laxa o ambas. El perfilamiento maxilar se enfoca en definir el ángulo de la mandíbula y su transición al cuello."
+      },
+      {
         "q": "¿Es lo mismo que lipo sin cirugía?",
         "a": "No necesariamente. Lipo sin cirugía es una pieza de marca aparte, más cercana a protocolos de cuerpo. TODO: confirmar si Dewlap usa la misma tecnología."
       },
@@ -1018,6 +1038,10 @@
     "sesiones": "TODO: confirmar con el equipo médico el número de sesiones, el intervalo y la duración del resultado.",
     "duracion": "Una sesión de cabina. El mantenimiento suele ser periódico; el intervalo no estaba publicado.",
     "faqs": [
+      {
+        "q": "¿Qué incluye la limpieza facial profunda y cuándo conviene consultar dermatología?",
+        "a": "La ficha describe desmaquille, preparación de la piel y extracción selectiva cuando corresponde. Si tienes nódulos dolorosos o un brote de acné que no cede, el equipo orienta a dermatología."
+      },
       {
         "q": "¿Me van a doler las extracciones?",
         "a": "Puede haber molestia. No se fuerza un comedón cerrado."
@@ -2007,6 +2031,14 @@
     "sesiones": "TODO: confirmar con el equipo médico el número de sesiones, el intervalo y la duración del resultado.",
     "duracion": "El cabello nuevo, cuando aparece, tarda meses. No hay un plazo de dos semanas.",
     "faqs": [
+      {
+        "q": "¿Por qué puedo perder densidad en la parte superior de la cabeza?",
+        "a": "La caída puede tener causas distintas, como cambios hormonales, déficits, tracción, estrés o problemas del cuero cabelludo. En la valoración se revisa el cuero cabelludo antes de proponer un plan. Algunas caídas requieren orientación médica."
+      },
+      {
+        "q": "¿Qué revisan en una valoración capilar en Bogotá?",
+        "a": "El equipo revisa el cuero cabelludo y registra con fotos la zona donde notas menos densidad. Si hace falta orientación médica, te indican en la valoración cómo continuar."
+      },
       {
         "q": "¿Es la oferta de Pérdida de cabello?",
         "a": "Sí, ese es el nombre en Promociones. TODO: confirmar vigencia del precio."
