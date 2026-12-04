@@ -121,6 +121,19 @@ aside .aside-photo{height:clamp(9rem,20vw,15rem);box-shadow:0 10px 28px #663c241
 .foyer-wordmark{display:block;width:clamp(10.4rem,27vw,17rem);max-width:100%;height:auto;margin-left:-.35rem}
 @media(max-width:520px){.foyer h1.foyer-title{gap:.12rem}.foyer-wordmark{width:clamp(9.6rem,47vw,12.4rem)}}
 
+
+.flow-back{margin-top:1.15rem;padding:0;text-align:left;color:#784534;background:none;border:0;font-weight:650}
+.flow-back:hover{text-decoration:underline;text-underline-offset:.2em}
+.reward-card{margin-top:1rem;padding:clamp(1rem,3vw,1.5rem);border:1px solid #ead0bd;border-radius:1rem;background:linear-gradient(125deg,#fff8ef,#f4e1d2)}
+.reward-card h3{font-size:1.65rem}.reward-card p{color:var(--soft)}
+.stamps{display:flex;flex-wrap:wrap;gap:.45rem;list-style:none;padding:0;margin:.75rem 0}
+.stamps li{display:grid;place-items:center;width:2.2rem;height:2.2rem;border:1px dashed #b58b77;border-radius:50%;background:#fff8f0;font-size:.8rem}
+.stamps li.earned{background:#91452f;color:#fffaf4;border-style:solid}
+.guide-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin:.85rem 0}
+.guide-list article{border:1px solid var(--line);padding:.8rem;background:#fffaf4;border-radius:.75rem;min-width:0}
+.guide-list strong{font-family:Georgia,serif;font-size:1.05rem}.guide-list p{font-size:.85rem;margin:.3rem 0}
+@media(max-width:600px){.guide-list{grid-template-columns:1fr}.flow-back{margin-top:.9rem}}
+
 </style>
 <header><div class="brand"><img src="/brand/luvania-logo.png" alt="Luvania" width="600" height="247"></div><nav aria-label="Vista del prototipo"><button id="memberTab" aria-pressed="true">Afiliación</button><button id="salesTab" aria-pressed="false">Comercial</button></nav></header>
 <main id="view"></main><div class="footer">Vista previa · Datos ficticios · Cambios solo en esta sesión</div>
@@ -137,7 +150,7 @@ const fixtures={
 };
 const initialOffer=()=>({title:"Experiencia de bienvenida",type:"Experiencia",branch:"Modelia",start:"2026-12-01",end:"2026-12-31",capacity:6,terms:"Inscripción para miembros. Elige tu cupo en el Club y confirma los detalles con recepción."});
 const today="2026-12-04";
-const state={view:"member",step:-1,number:"",profile:null,name:"",optIn:false,offer:initialOffer(),status:"Pendiente",note:"",history:[],category:"Inicio",members:{},reservations:new Set(),editingInterests:false};
+const state={view:"member",step:-1,number:"",profile:null,name:"",optIn:false,offer:initialOffer(),status:"Pendiente",note:"",history:[],category:"Inicio",members:{},reservations:new Set(),editingInterests:false,rewardRequests:new Set(),draftName:'',draftConsent:false,draftOptIn:false};
 const labels=["Celular","Validación en sede","Afiliación","Intereses","Mis beneficios"];
 const process=["Preparar propuesta","Revisar condiciones","Publicar en el Club"];
 const nav=(view)=>{state.view=view;render()};
@@ -145,7 +158,7 @@ const formatDate=iso=>new Intl.DateTimeFormat("es-CO",{day:"numeric",month:"shor
 const visible=()=>state.status==="Aprobado"&&state.offer.start<=today&&today<=state.offer.end;
 const box=(message)=>'<p class="error" id="error" role="status">'+(message||"")+'</p>';
 function layout(title,description,steps,active,content){
- return '<div class="shell"><aside><div class="eyebrow">'+(state.view==="member"?"Afiliación al Club":"Gestión del Club")+'</div><h1 class="intro">'+title+'</h1><p>'+description+'</p><ol class="rail">'+steps.map((item,i)=>'<li class="'+(i===active?'on':'')+'" '+(i===active?'aria-current="step"':'')+'><span class="dot"></span>'+item+'</li>').join('')+'</ol><img class="aside-photo" src="'+(state.view==="sales"?media.gift:state.step===1?media.tools:state.step===2?media.gift:media.welcome)+'" alt=""></aside><section class="panel">'+content+'</section></div>';
+ return '<div class="shell"><aside><div class="eyebrow">'+(state.view==="member"?"Afiliación al Club":"Gestión del Club")+'</div><h1 class="intro">'+title+'</h1><p>'+description+'</p><ol class="rail">'+steps.map((item,i)=>'<li class="'+(i===active?'on':'')+'" '+(i===active?'aria-current="step"':'')+'><span class="dot"></span>'+item+'</li>').join('')+'</ol><img class="aside-photo" src="'+(state.view==="sales"?media.gift:state.step===1?media.tools:state.step===2?media.gift:media.welcome)+'" alt=""></aside><section class="panel">'+content+(state.view==="member"&&state.step>0&&state.step<4?'<button class="flow-back" id="stepBack" type="button">‹ Volver al paso anterior</button>':'')+'</section></div>';
 }
 
 function entrance(){
@@ -188,30 +201,46 @@ function member(){
  if(state.step===1){
    const match=fixtures[state.number];
    const result=match?.conflict?"El número requiere una revisión adicional.":match?"Encontramos un registro para ese celular.":"No encontramos un registro para ese celular.";
-   return '<div class="eyebrow">Vista de recepción · Simulación</div><h2>Valida el registro en sede</h2><p class="muted">Consulta en Boalah el celular terminado en <strong>'+safe(state.number.slice(-4))+'</strong>.</p><p class="note" role="status"><strong>Resultado simulado:</strong> '+result+'</p><form id="receptionForm" class="stack">'+(match?.conflict?'':'<label class="check"><input id="receptionChecked" type="checkbox" required><span>'+(match?'Comprobé que el registro corresponde a la persona presente.':'Confirmé el número con la persona presente y revisé que no hay un registro existente.')+'</span></label>')+'<div class="actions"><button class="primary">'+(match?.conflict?'Ver cómo resolver el caso':'Confirmar y pasar al paciente')+'</button><button type="button" class="plain" id="backPhone">Cambiar número</button></div></form>';
+   return '<div class="eyebrow">Vista de recepción · Simulación</div><h2>Valida el registro en sede</h2><p class="muted">Consulta en Boalah el celular terminado en <strong>'+safe(state.number.slice(-4))+'</strong>.</p><p class="note" role="status"><strong>Resultado simulado:</strong> '+result+'</p><form id="receptionForm" class="stack">'+(match?.conflict?'':'<p class="muted">Continúa después de comprobar que el registro corresponde a la persona presente.</p>')+'<div class="actions"><button class="primary">'+(match?.conflict?'Ver cómo resolver el caso':'Validar en sede y continuar')+'</button></div></form>';
  }
  if(state.step===2&&state.profile?.conflict)return '<div class="eyebrow">Revisión en sede</div><h2>Recepción te puede ayudar</h2><p>El número requiere una revisión antes de vincularlo. El equipo puede verificar tu registro desde Boalah.</p><button class="outline" id="backPhone">Probar con otro número</button>';
- if(state.step===2)return '<div class="eyebrow">Afiliación</div><h2>'+(state.profile?'¡Hola, '+safe(state.profile.name)+'!':'¡Bienvenido al Club!')+'</h2><p class="muted">'+(state.profile?'Encontramos tu registro en la simulación de Boalah. Confirma tu afiliación.':'Completa tu nombre para solicitar el registro y confirmar tu afiliación.')+'</p><form id="joinForm" class="stack">'+(state.profile?'':'<label>Nombre completo<input id="fullName" autocomplete="name" maxlength="100" required></label>')+'<label class="check"><input id="consent" type="checkbox" required> <span>Quiero ser parte del Club Luvania. Acepto las condiciones de la membresía y el uso de mis datos de contacto para gestionar mi cuenta y beneficios.</span></label><label class="check"><input id="marketing" type="checkbox"> <span>Quiero recibir promociones y novedades por WhatsApp (opcional).</span></label><button class="primary">Confirmar afiliación</button>'+box()+'</form>';
+ if(state.step===2)return '<div class="eyebrow">Afiliación</div><h2>'+(state.profile?'¡Hola, '+safe(state.profile.name)+'!':'¡Bienvenido al Club!')+'</h2><p class="muted">'+(state.profile?'Encontramos tu registro en la simulación de Boalah. Confirma tu afiliación.':'Completa tu nombre para solicitar el registro y confirmar tu afiliación.')+'</p><form id="joinForm" class="stack">'+(state.profile?'':'<label>Nombre completo<input id="fullName" autocomplete="name" maxlength="100" value="'+safe(state.draftName)+'" required></label>')+'<label class="check"><input id="consent" type="checkbox" required '+(state.draftConsent?"checked":"")+'> <span>Quiero ser parte del Club Luvania. Acepto las condiciones de la membresía y el uso de mis datos de contacto para gestionar mi cuenta y beneficios.</span></label><label class="check"><input id="marketing" type="checkbox" '+(state.draftOptIn?"checked":"")+'> <span>Quiero recibir promociones y novedades por WhatsApp (opcional).</span></label><button class="primary">Confirmar afiliación</button>'+box()+'</form>';
  if(state.step===3)return interestStep();
  return clubHome();
 }
 
+
+function rewardsCard(){
+ const goal=5;
+ const visits=state.number==="3000000003"?5:state.number==="3000000001"?3:0;
+ const ready=visits>=goal;
+ const claimed=state.rewardRequests.has(state.number);
+ const stamps=Array.from({length:goal},(_,index)=>'<li class="'+(index<visits?"earned":"")+'" aria-hidden="true">'+(index<visits?"✓":index+1)+'</li>').join("");
+ return '<div class="reward-card"><span class="status">Ejemplo de fidelización</span><h3>Tarjeta regalo por tus visitas</h3><p><strong>'+visits+' de '+goal+' visitas</strong> en esta prueba. Comercial confirmará la meta, el valor y los servicios elegibles.</p><ol class="stamps" aria-hidden="true">'+stamps+'</ol>'+(claimed?'<p role="status">Solicitud registrada en la demo. Recepción aplicaría el premio en tu próximo servicio elegible.</p>':ready?'<button class="primary" id="claimNextReward">Reclamar en mi próximo servicio</button>':'<p>Cuando alcances la meta podrás solicitar la tarjeta para tu próximo servicio elegible.</p>')+'</div>';
+}
+
+function treatmentGuide(){
+ const examples=[["Rostro","Face Advance","Programa de hidratación facial."],["Cuerpo","Reduflash","Opción del catálogo corporal para conocer en sede."],["Cabello","Hair Loss","Programa de la línea capilar."]];
+ return '<h2>Conoce el catálogo</h2><div class="guide-list">'+examples.map(([area,name,description])=>'<article><span class="eyebrow">'+area+'</span><p><strong>'+name+'</strong></p><p>'+description+'</p></article>').join("")+'</div><a href="https://luvania.com/tratamientos" target="_blank" rel="noopener">Explorar tratamientos de Luvania</a>';
+}
+
 function clubHome(){
- const sections=["Inicio","Beneficios","Eventos","Podcast","Herramientas"];
- const photos={Beneficios:"gift",Eventos:"event",Podcast:"podcast",Herramientas:"tools"};
+ const sections=["Inicio","Beneficios","Eventos","Podcast","Herramientas","Premios"];
+ const photos={Beneficios:"gift",Eventos:"event",Podcast:"podcast",Herramientas:"tools",Premios:"gift"};
  const category=state.category;
  const isHome=category==="Inicio";
  const membership='<span class="status live">Membresía activa</span>';
  const availability=visible()?safe(state.offer.title)+' ya está disponible en tu Club.':'Los beneficios aprobados y vigentes aparecerán aquí.';
  const intro='<div class="club-hero"><div class="club-hero-copy">'+membership+'<h1>Qué gusto verte, '+safe(state.name)+'</h1><p>Encuentra beneficios y experiencias para tu próxima visita.</p><button class="primary" data-category="Beneficios">Ver mis beneficios</button></div><img src="'+media.portrait+'" alt=""></div>';
- const explore='<h2>Explora tu Club</h2><div class="explore">'+sections.slice(1).map(s=>'<button data-category="'+s+'"><img src="'+media[photos[s]]+'" alt=""><strong>'+s+'<span class="arrow" aria-hidden="true">›</span></strong></button>').join("")+'</div>';
+ const explore='<h2>Explora tu Club</h2><div class="explore">'+sections.slice(1,5).map(s=>'<button data-category="'+s+'"><img src="'+media[photos[s]]+'" alt=""><strong>'+s+'<span class="arrow" aria-hidden="true">›</span></strong></button>').join("")+'</div>';
  const copy={
    Beneficios:visible()?(experienceCard()||'<div class="card"><img src="'+media.gift+'" alt=""><span class="status live">Disponible</span><h3>'+safe(state.offer.title)+'</h3><p>'+safe(state.offer.branch)+' · Hasta '+formatDate(state.offer.end)+'</p><p>'+safe(state.offer.terms)+'</p></div>'):'<p class="note">Todavía no hay beneficios aprobados y vigentes.</p>',
    Eventos:experienceCard()+'<div class="card"><img src="'+media.event+'" alt=""><h3>Calendario de actividades</h3><p>Consulta fechas, sedes y condiciones de participación.</p><a href="https://luvania.com/promociones#calendario-comercial" target="_blank" rel="noopener">Ver calendario de Luvania</a></div>',
    Podcast:'<div class="card"><img src="'+media.podcast+'" alt=""><h3>Podcast Luvania</h3><p>Los episodios aparecerán aquí cuando estén publicados.</p></div>',
-   Herramientas:'<div class="card"><img src="'+media.tools+'" alt=""><h3>Prepara tu visita</h3><ul><li>Confirma tu cita, sede y hora.</li><li>Anota las preguntas que quieres resolver.</li><li>Ten a mano las indicaciones que te dio tu sede.</li></ul></div>'
+   Herramientas:'<div class="card"><img src="'+media.tools+'" alt=""><h3>Prepara tu visita</h3><ul><li>Confirma tu cita, sede y hora.</li><li>Anota las preguntas que quieres resolver.</li><li>Ten a mano las indicaciones que te dio tu sede.</li></ul></div>'+treatmentGuide(),
+   Premios:rewardsCard()
  };
- return '<div class="club-shell"><div class="club-nav" aria-label="Secciones del Club" role="navigation">'+sections.map(s=>'<button data-category="'+s+'"'+(s===category?' aria-current="page"':'')+'>'+s+'</button>').join("")+'<button class="club-reset" id="backPhone">Volver a afiliación</button></div><section class="club-main">'+(isHome?intro+explore+'<div class="club-summary"><span class="status">Beneficios del Club</span><p>'+availability+'</p></div>'+interestSummary():'<div class="club-section"><h1>'+category+'</h1>'+copy[category]+'</div>')+'</section></div>';
+ return '<div class="club-shell"><div class="club-nav" aria-label="Secciones del Club" role="navigation">'+sections.map(s=>'<button data-category="'+s+'"'+(s===category?' aria-current="page"':'')+'>'+s+'</button>').join("")+'<button class="club-reset" id="backPhone">Volver a afiliación</button></div><section class="club-main">'+(isHome?intro+explore+'<div class="club-summary"><span class="status">Beneficios del Club</span><p>'+availability+'</p></div>'+interestSummary()+rewardsCard():'<div class="club-section"><h1>'+category+'</h1>'+copy[category]+'</div>')+'</section></div>';
 }
 
 function sales(){
@@ -238,17 +267,32 @@ function render(){
    render();$("bookExperience")?.focus();
  };
  if($("backPhone"))$("backPhone").onclick=()=>{state.step=0;state.number="";state.profile=null;state.editingInterests=false;render()};
+ if($("stepBack"))$("stepBack").onclick=()=>{
+   if(state.step===2&&$("joinForm")){
+     state.draftName=$("fullName")?.value||"";
+     state.draftConsent=$("consent").checked;
+     state.draftOptIn=$("marketing").checked;
+   }
+   if(state.editingInterests){state.step=4;state.editingInterests=false}
+   else state.step-=1;
+   render();
+   (document.querySelector(".panel h2")||$("phone"))?.focus?.();
+ };
+ if($("claimNextReward"))$("claimNextReward").onclick=()=>{
+   if(state.number!=="3000000003"||state.rewardRequests.has(state.number))return;
+   state.rewardRequests.add(state.number);render();
+ };
  if($("phoneForm"))$("phoneForm").onsubmit=e=>{
    e.preventDefault();
    let n=$("phone").value.replace(/[^\d]/g,"");
    if(n.length===12&&n.startsWith("57"))n=n.slice(2);
    if(!/^3\d{9}$/.test(n)){ $("error").textContent="Escribe un celular colombiano de 10 dígitos.";return }
    if(!Object.hasOwn(fixtures,n)){ $("error").textContent="En esta demo usa uno de los cuatro números de prueba.";return }
+   if(state.number!==n){state.draftName="";state.draftConsent=false;state.draftOptIn=false}
    state.number=n;state.step=1;render();
  };
  if($("receptionForm"))$("receptionForm").onsubmit=e=>{
    e.preventDefault();
-   if(!fixtures[state.number]?.conflict&&!$("receptionChecked")?.checked)return;
    state.profile=fixtures[state.number];state.category="Inicio";
    const saved=state.members[state.number];
    if(state.profile?.member||saved){state.name=saved?.name||state.profile.name;state.step=4}else state.step=2;
@@ -271,7 +315,7 @@ function render(){
    e.preventDefault();if(!$("consent").checked)return;
    const name=state.profile?.name||$("fullName")?.value.trim();
    if(!name){$("error").textContent="Escribe tu nombre.";return}
-   state.name=name;state.optIn=$("marketing").checked;state.members[state.number]={name,optIn:state.optIn};
+   state.name=name;state.optIn=$("marketing").checked;state.members[state.number]={...state.members[state.number],name,optIn:state.optIn};state.draftName=name;state.draftConsent=true;state.draftOptIn=state.optIn;
    state.step=3;state.editingInterests=false;state.category="Inicio";render();
  };
  if($("offerForm"))$("offerForm").onsubmit=e=>{
