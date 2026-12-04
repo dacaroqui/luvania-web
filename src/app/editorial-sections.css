@@ -881,3 +881,9 @@
 }
 .gift-voucher-request li a:hover { border-color: #a26d59; }
 .gift-voucher-request li span { color: #804736; font-size: .85rem; }
+
+.featured-treatments-rail .catalog-name { text-wrap: balance; }
+.featured-treatments-rail [data-position="-1"] .catalog-card-copy { padding-inline-end: 2.15rem; }
+.featured-treatments-rail [data-position="1"] .catalog-card-copy { padding-inline-start: 2.15rem; }
+.featured-treatments-rail [data-position="-2"] .catalog-card-copy { padding-inline-end: 3.4rem; }
+.featured-treatments-rail [data-position="2"] .catalog-card-copy { padding-inline-start: 3.4rem; }
