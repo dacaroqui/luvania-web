@@ -114,8 +114,15 @@ aside .aside-photo{height:clamp(9rem,20vw,15rem);box-shadow:0 10px 28px #663c241
 .club-summary.interest-shortcut{justify-content:space-between}
 @media(max-width:520px){.interest-group summary img{width:3.65rem}.interest-shortcut .outline{align-self:flex-start}}
 
+
+.brand{display:flex;align-items:center;min-width:0}
+.brand img{display:block;width:clamp(7.2rem,12vw,9.3rem);height:auto}
+.foyer h1.foyer-title{display:grid;justify-items:start;letter-spacing:-.06em;line-height:.92;gap:.22rem}
+.foyer-wordmark{display:block;width:clamp(10.4rem,27vw,17rem);max-width:100%;height:auto;margin-left:-.35rem}
+@media(max-width:520px){.foyer h1.foyer-title{gap:.12rem}.foyer-wordmark{width:clamp(9.6rem,47vw,12.4rem)}}
+
 </style>
-<header><div class="brand"><small>LUVANIA</small>Club Luvania</div><nav aria-label="Vista del prototipo"><button id="memberTab" aria-pressed="true">Afiliación</button><button id="salesTab" aria-pressed="false">Comercial</button></nav></header>
+<header><div class="brand"><img src="/brand/luvania-logo.png" alt="Luvania" width="600" height="247"></div><nav aria-label="Vista del prototipo"><button id="memberTab" aria-pressed="true">Afiliación</button><button id="salesTab" aria-pressed="false">Comercial</button></nav></header>
 <main id="view"></main><div class="footer">Vista previa · Datos ficticios · Cambios solo en esta sesión</div>
 <script>
 "use strict";
@@ -142,7 +149,7 @@ function layout(title,description,steps,active,content){
 }
 
 function entrance(){
- return '<div class="foyer"><div class="foyer-copy"><span class="eyebrow">Membresía gratuita · Piloto en sede</span><h1>Club<br>Luvania</h1><p>Beneficios de temporada y experiencias para disfrutar en tus próximas visitas.</p><div class="actions"><button class="primary" id="beginJoin">Unirme al Club Luvania</button></div><div class="foyer-note">Afiliación asistida en recepción</div></div><figure class="hero-art"><img src="'+media.portrait+'" alt=""></figure></div><div class="feature-strip"><div class="entrance-perk"><img src="'+media.gift+'" alt=""><div><strong>Beneficios</strong>Consulta ofertas por sede</div></div><div class="entrance-perk"><img src="'+media.event+'" alt=""><div><strong>Experiencias</strong>Reserva cuando haya cupos</div></div><div class="entrance-perk"><img src="'+media.tools+'" alt=""><div><strong>Recursos</strong>Explora guías y podcast</div></div></div>';
+ return '<div class="foyer"><div class="foyer-copy"><span class="eyebrow">Membresía gratuita · Piloto en sede</span><h1 class="foyer-title"><span>Club</span><img class="foyer-wordmark" src="/brand/luvania-logo.png" alt="Luvania" width="600" height="247"></h1><p>Beneficios de temporada y experiencias para disfrutar en tus próximas visitas.</p><div class="actions"><button class="primary" id="beginJoin">Unirme al Club Luvania</button></div><div class="foyer-note">Afiliación asistida en recepción</div></div><figure class="hero-art"><img src="'+media.portrait+'" alt=""></figure></div><div class="feature-strip"><div class="entrance-perk"><img src="'+media.gift+'" alt=""><div><strong>Beneficios</strong>Consulta ofertas por sede</div></div><div class="entrance-perk"><img src="'+media.event+'" alt=""><div><strong>Experiencias</strong>Reserva cuando haya cupos</div></div><div class="entrance-perk"><img src="'+media.tools+'" alt=""><div><strong>Recursos</strong>Explora guías y podcast</div></div></div>';
 }
 function experienceCard(){
  if(!visible()||state.offer.type!=="Experiencia")return "";
