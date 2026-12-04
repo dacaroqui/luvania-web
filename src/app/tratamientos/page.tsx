@@ -42,6 +42,7 @@ export default function TratamientosPage() {
           <h1 className="display catalog-title">Tratamientos</h1>
           <p className="catalog-lead">{products.length} protocolos publicados.</p>
         </header>
+        <BrandCarousel compact />
         {featured.length > 0 && (
           <FeaturedTreatmentCarousel items={featured.map((item) => ({
             slug: item.slug,
@@ -49,7 +50,6 @@ export default function TratamientosPage() {
             card: <TreatmentCard slug={item.slug} name={item.nombre} heading="h3" />,
           }))} />
         )}
-        <BrandCarousel compact />
         <div id="catalogo" className="scroll-mt-24">
           <Suspense fallback={<p className="catalog-count">Cargando el catálogo…</p>}>
             <CatalogBrowser products={products} />

@@ -22,6 +22,40 @@ function step(index: number, direction: number) {
 }
 
 export function BrandCarousel({ compact = false }: { compact?: boolean }) {
+  return compact ? <BrandStrip /> : <BrandSpotlight />;
+}
+
+function BrandStrip() {
+  const [paused, setPaused] = useState(false);
+
+  return (
+    <section data-tone="cream" className={styles.strip} aria-label="Marcas y tecnologías de Luvania">
+      <button
+        type="button"
+        className={styles.stripToggle}
+        aria-label={paused ? "Reanudar desfile de marcas" : "Pausar desfile de marcas"}
+        onClick={() => setPaused((value) => !value)}
+      />
+      <div className={styles.stripViewport}>
+        <div className={styles.stripTrack} data-paused={paused}>
+          {[false, true].map((duplicate) => (
+            <ul key={String(duplicate)} className={styles.stripGroup} aria-hidden={duplicate || undefined}>
+              {brands.map(([slug, name]) => (
+                <li key={slug} className={styles.stripCard}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/brand/aliadas/${slug}.webp`} alt={duplicate ? "" : name}
+                    width={144} height={58} loading="lazy" decoding="async" />
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function BrandSpotlight() {
   const heading = useId();
   const rail = useRef<HTMLUListElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -66,7 +100,7 @@ export function BrandCarousel({ compact = false }: { compact?: boolean }) {
   return (
     <section
       data-tone="cream"
-      className={compact ? `${styles.section} ${styles.compact}` : styles.section}
+      className={styles.section}
       aria-labelledby={heading}
       onKeyDown={(event) => {
         if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
