@@ -2,6 +2,7 @@
 
 import type { CommerceProduct } from "@/data/commerce";
 import { asCatalogItem } from "@/data/commerce";
+import { offers, offerIsExpired } from "@/data/offers";
 import { especialidades, needs, zones } from "@/data/taxonomy";
 import { flags } from "@/lib/flags";
 import { cop } from "@/lib/format";
@@ -14,6 +15,7 @@ import { CloseButton } from "./close-button";
 import { TreatmentMedia } from "./treatment-media";
 
 const VISIBLE = 6;
+const promotionOptions = [{ id: "active", name: "Solo promociones" }];
 
 type Facet = "necesidad" | "zona" | "especialidad";
 
@@ -29,6 +31,7 @@ export function CatalogBrowser({ products }: { products: CommerceProduct[] }) {
   const necesidad = listParam(params.get("necesidad"));
   const zona = listParam(params.get("zona"));
   const especialidad = listParam(params.get("especialidad"));
+  const promociones = params.get("promociones") === "1";
   const orden = params.get("orden") === "az" ? "az" : "relevantes";
   const [draft, setDraft] = useState(q);
 
@@ -46,19 +49,21 @@ export function CatalogBrowser({ products }: { products: CommerceProduct[] }) {
       if (necesidadKey) query.set("necesidad", necesidadKey);
       if (zonaKey) query.set("zona", zonaKey);
       if (especialidadKey) query.set("especialidad", especialidadKey);
+      if (promociones) query.set("promociones", "1");
       if (orden === "az") query.set("orden", "az");
       const text = query.toString();
       router.replace(text ? `/tratamientos?${text}` : "/tratamientos", { scroll: false });
     }, 220);
     return () => window.clearTimeout(timer);
-  }, [draft, q, necesidadKey, zonaKey, especialidadKey, orden, router]);
+  }, [draft, q, necesidadKey, zonaKey, especialidadKey, promociones, orden, router]);
 
-  function write(next: { q: string; necesidad: string[]; zona: string[]; especialidad: string[]; orden: string }) {
+  function write(next: { q: string; necesidad: string[]; zona: string[]; especialidad: string[]; promociones?: boolean; orden: string }) {
     const query = new URLSearchParams();
     if (next.q.trim()) query.set("q", next.q.trim());
     if (next.necesidad.length) query.set("necesidad", next.necesidad.join(","));
     if (next.zona.length) query.set("zona", next.zona.join(","));
     if (next.especialidad.length) query.set("especialidad", next.especialidad.join(","));
+    if (next.promociones ?? promociones) query.set("promociones", "1");
     if (next.orden === "az") query.set("orden", "az");
     const text = query.toString();
     router.replace(text ? `/tratamientos?${text}` : "/tratamientos", { scroll: false });
@@ -111,16 +116,21 @@ export function CatalogBrowser({ products }: { products: CommerceProduct[] }) {
     if (necesidad.length) items = items.filter((item) => item.necesidades.some((id) => necesidad.includes(id)));
     if (zona.length) items = items.filter((item) => item.zonas.some((id) => zona.includes(id)));
     if (especialidad.length) items = items.filter((item) => especialidad.includes(item.especialidad));
+    if (promociones) {
+      const promoted = new Set(offers.filter((offer) => !offerIsExpired(offer)).map((offer) => offer.treatmentSlug));
+      items = items.filter((item) => promoted.has(item.slug));
+    }
     if (orden === "az") items = items.slice().sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
     return items;
-  }, [products, q, necesidad, zona, especialidad, orden]);
+  }, [products, q, necesidad, zona, especialidad, promociones, orden]);
 
-  const activeCount = necesidad.length + zona.length + especialidad.length;
+  const activeCount = necesidad.length + zona.length + especialidad.length + Number(promociones);
+  const setPromociones = (value: boolean) => write({ q, necesidad, zona, especialidad, promociones: value, orden });
   const dirty = activeCount > 0 || q.trim().length > 0 || orden === "az";
 
   const clearAll = () => {
     setDraft("");
-    write({ q: "", necesidad: [], zona: [], especialidad: [], orden: "relevantes" });
+    write({ q: "", necesidad: [], zona: [], especialidad: [], promociones: false, orden: "relevantes" });
   };
 
   const stack = (
@@ -129,6 +139,8 @@ export function CatalogBrowser({ products }: { products: CommerceProduct[] }) {
       necesidad={necesidad}
       zona={zona}
       especialidad={especialidad}
+      promociones={promociones}
+      onPromociones={setPromociones}
       dirty={dirty}
       onToggle={toggle}
       onClearFacet={clearFacet}
@@ -211,6 +223,8 @@ export function CatalogBrowser({ products }: { products: CommerceProduct[] }) {
             necesidad={necesidad}
             zona={zona}
             especialidad={especialidad}
+            promociones={promociones}
+            onPromociones={setPromociones}
             dirty={dirty}
             onToggle={toggle}
             onClearFacet={clearFacet}
@@ -227,6 +241,8 @@ function FilterStack({
   necesidad,
   zona,
   especialidad,
+  promociones,
+  onPromociones,
   dirty,
   onToggle,
   onClearFacet,
@@ -236,6 +252,8 @@ function FilterStack({
   necesidad: string[];
   zona: string[];
   especialidad: string[];
+  promociones: boolean;
+  onPromociones: (active: boolean) => void;
   dirty: boolean;
   onToggle: (facet: Facet, id: string) => void;
   onClearFacet: (facet: Facet) => void;
@@ -243,6 +261,14 @@ function FilterStack({
 }) {
   return (
     <>
+      <FacetGroup
+        title="Promociones"
+        icon="spark"
+        options={promotionOptions}
+        selected={promociones ? ["active"] : []}
+        onToggle={() => onPromociones(!promociones)}
+        onAll={() => onPromociones(false)}
+      />
       <FacetGroup title="Necesidad" icon="spark" options={facets.necesidad} selected={necesidad} onToggle={(id) => onToggle("necesidad", id)} onAll={() => onClearFacet("necesidad")} />
       <FacetGroup title="Zona" icon="pin" options={facets.zona} selected={zona} onToggle={(id) => onToggle("zona", id)} onAll={() => onClearFacet("zona")} />
       <FacetGroup title="Especialidad" icon="layers" options={facets.especialidad} selected={especialidad} onToggle={(id) => onToggle("especialidad", id)} onAll={() => onClearFacet("especialidad")} />

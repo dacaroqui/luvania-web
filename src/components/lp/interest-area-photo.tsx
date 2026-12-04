@@ -5,13 +5,24 @@ const areaPhotos = {
   hiperhidrosis: [[3, 0], [3, 1]],
 } as const;
 
-export function hasInterestAreaPhotos(slug: string): slug is keyof typeof areaPhotos {
-  return Object.hasOwn(areaPhotos, slug);
+export function hasInterestAreaPhotos(slug: string): slug is keyof typeof areaPhotos | "definicion-de-labios" {
+  return slug === "definicion-de-labios" || Object.hasOwn(areaPhotos, slug);
 }
 
 export function InterestAreaPhoto({ slug, area, style }: { slug: string; area: string; style: DensityStyle }) {
   if (!hasInterestAreaPhotos(slug)) return null;
-  const position = areaPhotos[slug][Number(area.slice("area-".length)) - 1];
+  const index = Number(area.slice("area-".length)) - 1;
+  if (slug === "definicion-de-labios") {
+    if (!Number.isInteger(index) || index < 0 || index > 2) return null;
+    const row = style === "femenino" ? 1 : 0;
+    return (
+      <svg className="vx-area-photo vx-lip-photo" viewBox={`${index * 384 + 2} ${row * 384 + 2} 380 380`}
+        aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+        <image href="/landings/comparaciones/zonas-labios.webp" width="1152" height="768" />
+      </svg>
+    );
+  }
+  const position = areaPhotos[slug][index];
   if (!position) return null;
   const [row, pairColumn] = position;
   const column = pairColumn + (style === "femenino" ? 2 : 0);
