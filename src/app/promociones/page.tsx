@@ -1,3 +1,4 @@
+import { CommercialCalendar } from "@/components/commercial-calendar";
 import { BookButton } from "@/components/book-button";
 import { Breadcrumbs, breadcrumbLd } from "@/components/breadcrumbs";
 import { JsonLd } from "@/components/json-ld";
@@ -24,6 +25,7 @@ export default function PromocionesPage() {
       <div className="mt-8">
         <PromosBrowser />
       </div>
+      <CommercialCalendar />
       <BookButton className="mt-10 min-h-12 rounded-full bg-coral px-5 text-sm font-bold">
         Agendar valoración
       </BookButton>

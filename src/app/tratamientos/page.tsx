@@ -1,3 +1,5 @@
+import { CommercialCalendar } from "@/components/commercial-calendar";
+import { FeaturedTreatmentCarousel } from "@/components/featured-treatment-carousel";
 import { TreatmentCard } from "@/components/treatment-card";
 import { CatalogBrowser } from "@/components/catalog-browser";
 import { Breadcrumbs, breadcrumbLd } from "@/components/breadcrumbs";
@@ -40,25 +42,20 @@ export default function TratamientosPage() {
           <p className="catalog-lead">{products.length} protocolos publicados.</p>
         </header>
         {featured.length > 0 && (
-          <section aria-labelledby="featured-treatments" className="mt-7 mb-10">
-            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-              <h2 id="featured-treatments" className="display text-3xl sm:text-4xl">Tratamientos destacados</h2>
-              <a href="#catalogo" className="shot-more">Explorar el catálogo ↓</a>
-            </div>
-            <ul className="grid snap-x snap-mandatory auto-cols-[minmax(15rem,82%)] grid-flow-col gap-4 overflow-x-auto pb-3 sm:auto-cols-auto sm:grid-flow-row sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-3">
-              {featured.map((item) => (
-                <li key={item.slug} className="snap-start">
-                  <TreatmentCard slug={item.slug} name={item.nombre} summary={item.descripcion} heading="h3" />
-                </li>
-              ))}
-            </ul>
-          </section>
+          <FeaturedTreatmentCarousel>
+            {featured.map((item) => (
+              <li key={item.slug}>
+                <TreatmentCard slug={item.slug} name={item.nombre} heading="h3" />
+              </li>
+            ))}
+          </FeaturedTreatmentCarousel>
         )}
         <div id="catalogo" className="scroll-mt-24">
           <Suspense fallback={<p className="catalog-count">Cargando el catálogo…</p>}>
             <CatalogBrowser products={products} />
           </Suspense>
         </div>
+        <CommercialCalendar />
       </div>
     </main>
   );
