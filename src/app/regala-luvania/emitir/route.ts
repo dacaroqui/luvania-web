@@ -58,7 +58,10 @@ export function GET(request: Request) {
 export async function POST(request: Request) {
   const auth = authorize(request);
   if (auth instanceof Response) return auth;
-  if (request.headers.get("origin") !== new URL(request.url).origin) {
+  const origin = request.headers.get("origin");
+  const host = request.headers.get("host");
+  const expectedOrigin = `${process.env.NODE_ENV === "production" ? "https" : "http"}://${host}`;
+  if (!origin || !host || (origin !== expectedOrigin && origin !== site.url)) {
     return new Response("Abre el formulario de emisión en Luvania.", { status: 403, headers });
   }
 
