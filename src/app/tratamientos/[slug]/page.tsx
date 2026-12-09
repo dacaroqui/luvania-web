@@ -9,6 +9,7 @@ import { getTreatment, isIndexable, relatedTreatments, treatments } from "@/data
 import { getGuide, readingMinutes } from "@/data/guides";
 import { offerForTreatment } from "@/data/offers";
 import { shopProduct } from "@/data/shop";
+import { flags } from "@/lib/flags";
 
 import { resolveSedes } from "@/data/sedes";
 import { site } from "@/data/site";
@@ -137,7 +138,7 @@ export default async function TratamientoPage({ params }: { params: Promise<Para
   }));
   const locations = resolveSedes();
   const sedes = locations.map((sede) => ({ name: sede.name, href: `/sedes/${sede.slug}` }));
-  const sedeOffers = (verified || offer) ? locations.map(({ slug, name }) => ({
+  const sedeOffers = flags.publicPrices && (verified || offer) ? locations.map(({ slug, name }) => ({
     slug, name, product: shopProduct(treatment.slug, slug) ?? null,
   })) : [];
   const related = verified ? relatedTreatments(treatment).filter((item) => item.status === "VERIFIED").slice(0, 3) : [];

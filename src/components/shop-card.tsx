@@ -33,10 +33,12 @@ export function ShopCard({
         <span className="shop-copy">
           <h2 className="display shop-name">{product.nombre}</h2>
           {sesiones ? <span className="shop-sessions">{sesiones}</span> : null}
-          <span className="shop-prices">
-            <span className="shop-now">{cop(product.precio)}</span>
-            {product.precioAntes ? <span className="shop-before">{cop(product.precioAntes)}</span> : null}
-          </span>
+          {product.precio != null ? (
+            <span className="shop-prices">
+              <span className="shop-now">{cop(product.precio)}</span>
+              {product.precioAntes ? <span className="shop-before">{cop(product.precioAntes)}</span> : null}
+            </span>
+          ) : null}
           {solo ? <span className="card-flag">Solo en {solo}</span> : null}
           {product.vencida ? <span className="card-flag">Vencida</span> : null}
           {!purchasable && !product.vencida ? <span className="card-flag">No disponible en línea</span> : null}

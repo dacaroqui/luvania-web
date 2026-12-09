@@ -1,4 +1,5 @@
 import { offerExclusiveSedes, offerIsExpired, offerMatchesSede, offers, resolvedPrice } from "./offers";
+import { flags } from "@/lib/flags";
 import { getTreatment } from "./index";
 import { purchaseTerms, type TipoPrecio } from "./purchase";
 
@@ -7,7 +8,7 @@ export type ShopProduct = {
   nombre: string;
   slug: string;
   imagen?: string;
-  precio: number;
+  precio: number | null;
   precioAntes: number | null;
   descuento: number | null;
   disponibleOnline: boolean;
@@ -21,17 +22,17 @@ export type ShopProduct = {
 export function shopProducts(sede?: string | null): ShopProduct[] {
   return offers.filter((offer) => offerMatchesSede(offer, sede ?? null)).map((offer) => {
     const terms = purchaseTerms(offer.treatmentSlug);
-    const money = resolvedPrice(offer, sede);
+    const money = flags.publicPrices ? resolvedPrice(offer, sede) : null;
     const vencida = offerIsExpired(offer);
-    const precioAntes = money.suspicious || money.priceBefore <= money.priceNow ? null : money.priceBefore;
+    const precioAntes = !money || money.suspicious || money.priceBefore <= money.priceNow ? null : money.priceBefore;
     return {
       id: offer.treatmentSlug,
       nombre: offer.name,
       slug: offer.treatmentSlug,
       imagen: getTreatment(offer.treatmentSlug)?.image,
-      precio: money.priceNow,
+      precio: money?.priceNow ?? null,
       precioAntes,
-      descuento: precioAntes ? Math.round((1 - money.priceNow / money.priceBefore) * 100) : null,
+      descuento: money && precioAntes ? Math.round((1 - money.priceNow / precioAntes) * 100) : null,
       disponibleOnline: terms.disponibleOnline && !vencida,
       requiereValoracion: terms.requiereValoracion,
       tipoPrecio: terms.tipoPrecio,

@@ -259,7 +259,7 @@ export function LandingView({
             <h2 id="promos" className="display">
               Promociones vigentes
             </h2>
-            <p>Precios publicados de la red. La vigencia se confirma en la valoración.</p>
+            <p>Consulta el precio y la vigencia con tu sede.</p>
           </div>
           <ul className="lp-promos">
             {promos.map((offer) => (

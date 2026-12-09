@@ -23,6 +23,7 @@ import { ContactPhoneField } from "./contact-phone-field";
 import { bogotaDay, nextTwoBogotaDays, preferredHours, upcomingBranchDays } from "@/lib/agenda/branch-hours";
 import { site } from "@/data/site";
 import { appointmentPrices } from "@/data/landings/appointment-prices";
+import { flags } from "@/lib/flags";
 import type { AgendaSede } from "@/data/types";
 import { CloseButton } from "../close-button";
 import { CapillaryZoneArt, capillaryProfiles, type CapillaryProfile } from "./capillary-choice-art";
@@ -252,9 +253,11 @@ export function ValuationWizard({
     ? nextTwoBogotaDays(bookingNow).filter((date) =>
       branchDays.includes(date) && (directBooking || preferredHours(branch.hours, date, bookingNow).length > 0))
     : [];
-  const bookingOffer = day && offerDays.includes(day) ? "20 % de descuento + Glow facial de regalo" : null;
+  const bookingOffer = day && offerDays.includes(day)
+    ? flags.publicPrices ? "20 % de descuento + Glow facial de regalo" : "Glow facial de regalo"
+    : null;
   const thanksPath = bookingOffer ? "/lp/gracias?regalo=1" : "/lp/gracias";
-  const programPrice = appointmentPrices[path.replace(/\/$/, "")];
+  const programPrice = flags.publicPrices ? appointmentPrices[path.replace(/\/$/, "")] : undefined;
   const appointmentPreference = isGuidedFlow && branch && day
     ? { fecha: day, ...(preferredTime ? { hora: preferredTime } : {}) } : null;
   const selectedAreas = answerOf("zona").opciones;

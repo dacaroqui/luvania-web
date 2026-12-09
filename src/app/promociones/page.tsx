@@ -10,7 +10,7 @@ import Link from "next/link";
 export const metadata = pageMeta({
   title: "Promociones de tratamientos estéticos | Luvania",
   description:
-    clampMeta("Ofertas de tratamientos en Luvania, con el precio de referencia y el precio actual. Sujetas a valoración y vigencia."),
+    clampMeta("Consulta las promociones de tratamientos en Luvania y confirma el precio y la vigencia con tu sede."),
   path: "/promociones",
 });
 
@@ -22,7 +22,7 @@ export default function PromocionesPage() {
       <Breadcrumbs items={crumbs} />
       <h1 className="display mt-6 text-5xl sm:text-6xl">Promociones</h1>
       <p className="mt-4 max-w-2xl text-lg leading-8 text-mute">
-        Precios de referencia del 17 de noviembre de 2026. Elige la sede, agrega al carrito y cierra el pedido por WhatsApp.
+        Explora las promociones por sede. Confirma el precio y la disponibilidad por WhatsApp.
       </p>
       <a className="commercial-event-back mt-3 inline-block" href="#calendario-comercial">Ver calendario comercial</a>
       <Link href="/regala-luvania" className="gift-promotion">

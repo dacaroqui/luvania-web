@@ -26,21 +26,25 @@ export function CartDrawer({ sedes }: { sedes: AgendaSede[] }) {
     return product && canPurchase(product) ? [{ line, product }] : [];
   });
   const unavailable = cart.lines.filter((line) => !items.some((item) => item.line.slug === line.slug));
-  const subtotal = items.reduce((sum, item) => sum + item.product.precio * item.line.cantidad, 0);
+  const subtotal = items.reduce<number | null>((sum, { product, line }) => (
+    sum != null && product.precio != null ? sum + product.precio * line.cantidad : null
+  ), items.length > 0 ? 0 : null);
   const chosen = sedes.find((item) => item.slug === cart.sede) ?? null;
 
   function checkout() {
     if (!chosen || items.length === 0 || unavailable.length > 0) return;
     const lines = items.map(
-      (item) => `• ${item.product.nombre} x${item.line.cantidad} — ${cop(item.product.precio * item.line.cantidad)}`,
+      ({ product, line }) => `• ${product.nombre} x${line.cantidad}${product.precio != null ? ` — ${cop(product.precio * line.cantidad)}` : ""}`,
     );
     const text = [
       `Hola, quiero pedir estos tratamientos en Luvania, sede ${chosen.name}.`,
       "",
       ...lines,
       "",
-      `Subtotal: ${cop(subtotal)}`,
-      "El pago en línea estará disponible pronto. ¿Me confirman disponibilidad?",
+      ...(subtotal != null ? [`Subtotal: ${cop(subtotal)}`] : []),
+      subtotal != null
+        ? "El pago en línea estará disponible pronto. ¿Me confirman disponibilidad?"
+        : "¿Me confirman el precio y la disponibilidad?",
     ].join("\n");
     window.open(waLink(chosen.whatsapp, text), "_blank", "noopener,noreferrer");
   }
@@ -73,7 +77,7 @@ export function CartDrawer({ sedes }: { sedes: AgendaSede[] }) {
               <TreatmentMedia image={product.imagen} name={product.nombre} decorative />
               <div>
                 <p className="cart-name">{product.nombre}</p>
-                <p className="cart-line-price">{cop(product.precio)}</p>
+                {product.precio != null ? <p className="cart-line-price">{cop(product.precio)}</p> : null}
                 <div className="qty">
                   <button type="button" onClick={() => cart.setQty(line.slug, line.cantidad - 1)} aria-label={`Disminuir ${product.nombre}`}>
                     −
@@ -102,11 +106,13 @@ export function CartDrawer({ sedes }: { sedes: AgendaSede[] }) {
         </ul>
       ) : null}
       <footer className="cart-foot">
-        <p className="cart-subtotal">
-          <span>Subtotal</span>
-          <strong>{cop(subtotal)}</strong>
-        </p>
-        <p className="cart-note">El pago en línea estará disponible pronto</p>
+        {subtotal != null ? (
+          <p className="cart-subtotal">
+            <span>Subtotal</span>
+            <strong>{cop(subtotal)}</strong>
+          </p>
+        ) : null}
+        <p className="cart-note">La sede confirma el precio y la disponibilidad por WhatsApp.</p>
         {sedes.length > 0 ? (
           <label className="cart-sede">
             Sede
@@ -123,7 +129,7 @@ export function CartDrawer({ sedes }: { sedes: AgendaSede[] }) {
           </label>
         ) : null}
         <button type="button" className="shop-add" onClick={checkout} disabled={items.length === 0 || unavailable.length > 0 || !chosen}>
-          Finalizar por WhatsApp
+          Consultar por WhatsApp
         </button>
       </footer>
     </dialog>

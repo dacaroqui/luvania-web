@@ -1,4 +1,5 @@
 import { dateFor } from "@/lib/agenda/branch-hours";
+import { flags } from "@/lib/flags";
 import { useState } from "react";
 import { BookingReward } from "./booking-reward";
 
@@ -60,11 +61,11 @@ export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTi
                 const hasOffer = available && offerDays.includes(date);
                 return (
                   <button key={date} type="button"
-                    aria-label={dayFormat.format(dateFor(date)) + (hasOffer ? ", 20 % de descuento más un Glow facial de regalo" : "")}
+                    aria-label={dayFormat.format(dateFor(date)) + (hasOffer ? (flags.publicPrices ? ", 20 % de descuento más un Glow facial de regalo" : ", Glow facial de regalo") : "")}
                     disabled={!available} aria-pressed={date === day} aria-current={date === today ? "date" : undefined}
                     className={hasOffer ? "vx-calendar-offer-day" : undefined} onClick={() => onDay(date)}>
                     {number}
-                    {hasOffer && <small aria-hidden="true">−20 %</small>}
+                    {hasOffer && <small aria-hidden="true">{flags.publicPrices ? "−20 %" : "Glow"}</small>}
                   </button>
                 );
               })}
@@ -72,8 +73,8 @@ export function AppointmentCalendar({ view, dates, day, onDay, times, time, onTi
           </div>
           {today && (
             <ul className="vx-calendar-legend" aria-label="Colores del calendario">
-              {monthHasOffer && <li data-tone="offer">20 % menos + Glow facial</li>}
-              <li data-tone="regular">Tarifa regular</li>
+              {monthHasOffer && <li data-tone="offer">{flags.publicPrices ? "20 % menos + Glow facial" : "Glow facial de regalo"}</li>}
+              <li data-tone="regular">{flags.publicPrices ? "Tarifa regular" : "Disponible"}</li>
               <li data-tone="unavailable">Sin horarios</li>
             </ul>
           )}

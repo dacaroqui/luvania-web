@@ -56,20 +56,20 @@ export const blogArticles: BlogArticle[] = [
     title: "Cómo comparar precios y promociones por sede en Luvania",
     description: "Aprende a comparar precios en las sedes de Luvania en Bogotá y a revisar vigencia, sesiones e inclusiones antes de agendar.",
     image: {"src":"/images/blog/comparar-sedes.webp","alt":"Consultorio preparado para recibir a una paciente","width":1024,"height":680},
-    summary: "Abre la ficha del tratamiento y revisa «Precios y promociones por sede». Elige la sede que te convenga y compara el valor, la vigencia y lo que incluye la oferta. Si la ficha indica «Sin promoción publicada», puedes consultar el precio con la sede al agendar.",
+    summary: "Elige la sede que te convenga y consulta el precio, la vigencia y lo que incluye la oferta antes de agendar.",
     sections: [
       {
         title: "Dónde ver si una promoción aplica en tu sede",
         paragraphs: [
-          "Empieza por la ficha del tratamiento. En «Precios y promociones por sede» encontrarás las opciones de Chicó, Modelia, Restrepo, Venecia y Colina. La disponibilidad de una promoción puede variar según la sede. Si te interesa un lifting facial, por ejemplo, abre su ficha, baja hasta esa sección y elige la sede donde te gustaría recibir orientación.",
+          "La disponibilidad de una promoción puede variar según la sede. Consulta la página de promociones, elige tu sede y confirma con el equipo qué opciones aplican antes de agendar.",
           "Si llegas a la web desde un anuncio o una historia, comprueba el nombre del tratamiento y la sede que menciona la comunicación. Luego revisa la ficha. Si el anuncio tiene condiciones que no aparecen en la web, consulta con la sede antes de tomar una decisión.",
         ],
       },
       {
         title: "Cómo comparar dos ofertas",
         paragraphs: [
-          "Primero revisa a qué corresponde el valor visible: una sesión, un paquete o un precio inicial. Si dos ofertas tienen cantidades de sesiones distintas, pregunta por el costo total y las condiciones de cada una. Comprueba si el precio promocional incluye valoración o seguimiento y si hay cargos que dependen del plan.",
-          "Un precio inicial puede cambiar cuando el equipo define qué incluye tu caso. Si la cifra publicada te interesa, pregunta qué cubre exactamente y cuándo conocerás el valor total. Guarda el nombre de la oferta y la sede para que el equipo pueda ubicarla al responderte.",
+          "Primero pregunta si el valor corresponde a una sesión, un paquete o un precio inicial. Si dos ofertas tienen cantidades de sesiones distintas, pregunta por el costo total y las condiciones de cada una. Comprueba si el precio promocional incluye valoración o seguimiento y si hay cargos que dependen del plan.",
+          "Un precio inicial puede cambiar cuando el equipo define qué incluye tu caso. Pregunta qué cubre el valor que te indicaron y cuándo conocerás el total. Guarda el nombre de la oferta y la sede para que el equipo pueda ubicarla al responderte.",
           "También conviene comparar el tiempo de desplazamiento. Si un plan requiere varias visitas, mira la dirección y consulta los horarios de atención de las sedes que estés considerando. Así podrás comparar el costo y la facilidad de asistir a las citas.",
         ],
       },
@@ -89,7 +89,7 @@ export const blogArticles: BlogArticle[] = [
       },
     ],
     links: [
-      { href: "/tratamientos/lifting-facial#precios-por-sede", label: "Lifting facial: elegir sede" },
+      { href: "/tratamientos/lifting-facial", label: "Ver ficha de lifting facial" },
       { href: "/promociones", label: "Ver promociones" },
       { href: "/sedes", label: "Consultar direcciones de las sedes" },
     ],

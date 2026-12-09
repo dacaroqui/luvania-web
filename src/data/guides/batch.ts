@@ -777,7 +777,7 @@ export const guides: Guide[] = [
         card: "Se mira el cuero, el patrón y la historia. El protocolo estético puede incluir activos, plasma o aparatología. Si hay punción, se explica antes.",
         paragraphs: [
           "Esta guía no inventa una secuencia cerrada. Lo que sí exige es distinguir una caída que puede verse en cabina de una que se deriva.",
-          "El nombre de la oferta publicada es Pérdida de cabello. El precio, si está vigente, se confirma en Promociones. No se decide en esta página.",
+          "Si llegaste por la promoción de Pérdida de cabello, consulta el precio y la vigencia con la sede.",
         ],
       },
       {

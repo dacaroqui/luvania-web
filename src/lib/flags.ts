@@ -5,5 +5,7 @@
  */
 export const flags = {
   cart: true,
+  // Re-enable only after the public catalog has been reconciled with Boalah.
+  publicPrices: false,
   priceFilter: false,
 } as const;

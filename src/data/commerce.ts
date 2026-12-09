@@ -1,3 +1,4 @@
+import { flags } from "@/lib/flags";
 import { getTreatment } from "./index";
 import { verifiedCatalog } from "./catalog";
 import { offerForTreatment } from "./offers";
@@ -30,7 +31,7 @@ export type CommerceProduct = {
 const sedeSlugs = sedes.map((sede) => sede.slug);
 
 function prices(slug: string) {
-  const offer = offerForTreatment(slug);
+  const offer = flags.publicPrices ? offerForTreatment(slug) : null;
   if (!offer) return { precio: null, precioPromocional: null };
   if (offer.priceBeforeSuspicious || offer.priceBefore <= offer.priceNow) {
     return { precio: offer.priceNow, precioPromocional: null };

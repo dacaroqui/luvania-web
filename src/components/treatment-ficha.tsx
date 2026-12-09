@@ -82,7 +82,7 @@ export function FichaSedeOffers({ rows, slug, nombre }: {
             <label key={row.slug} className="ficha-sede-row">
               <input type="radio" name="ficha-sede" checked={cart.sede === row.slug} onChange={() => cart.setSede(row.slug)} />
               <strong>{row.name}</strong>
-              {row.product && !row.product.vencida
+              {row.product?.precio != null && !row.product.vencida
                 ? <strong>{cop(row.product.precio)}</strong>
                 : <small>Sin promoción publicada</small>}
             </label>
