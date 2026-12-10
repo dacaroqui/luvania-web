@@ -17,14 +17,6 @@ export const offers: Offer[] = [
     labelOnOldSite: "-30%",
   },
   {
-    slug: "hidroxiapatita-de-calcio",
-    name: "Hidroxiapatita de calcio",
-    treatmentSlug: "hidroxiapatita-de-calcio",
-    priceBefore: 2400000,
-    priceNow: 1300000,
-    labelOnOldSite: "-30%",
-  },
-  {
     slug: "plasma-virtual",
     name: "Plasma virtual",
     treatmentSlug: "plasma-virtual",
