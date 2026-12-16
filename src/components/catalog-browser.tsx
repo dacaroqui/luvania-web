@@ -158,7 +158,7 @@ export function CatalogBrowser({ products }: { products: CommerceProduct[] }) {
         </svg>
         <input
           value={draft}
-          placeholder="Buscar tratamientos, por ejemplo: Hilos, papada, hidroxiapatita..."
+          placeholder="Buscar tratamientos, por ejemplo: Hilos, papada, Dermaglow..."
           onChange={(event) => setDraft(event.target.value)}
         />
       </label>

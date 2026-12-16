@@ -2,7 +2,11 @@ import type { CatalogItem, ZoneId } from "@/data/types";
 import { zoneById } from "@/data/taxonomy";
 
 export const searchAliases: { keys: string[]; slug: string }[] = [
-  { keys: ["hidroxipatita", "hidroxiapatita"], slug: "hidroxiapatita-de-calcio" },
+  { keys: ["dermaglow", "derma glow", "hidroxipatita", "hidroxiapatita"], slug: "hidroxiapatita-de-calcio" },
+  { keys: ["hidrolipoclasia", "hidro lipoclasia"], slug: "hidrolipoclasia" },
+  { keys: ["collage therapy", "collagen therapy"], slug: "collagen-therapy" },
+  { keys: ["detox detoxificación"], slug: "detoxificacion" },
+  { keys: ["biorevitalización facial"], slug: "biorevitalizacion" },
   { keys: ["hair loss", "caida del cabello", "caída del cabello", "perdida de cabello", "pérdida de cabello"], slug: "hair-loss" },
   { keys: ["dewlap", "papada"], slug: "dewlap-lipopapada-sin-cirugia" },
   { keys: ["lipo sin cirugia", "lipo sin cirugía"], slug: "lipo-sin-cirugia" },

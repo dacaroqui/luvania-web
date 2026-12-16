@@ -106,7 +106,7 @@
   },
   {
     "slug": "hidrolipoclasia",
-    "name": "Hidrolipoclasia",
+    "name": "Hidro Lipoclasia",
     "especialidad": "obesidad-y-sobrepeso",
     "zones": [
       "abdomen",
@@ -409,7 +409,7 @@
   },
   {
     "slug": "hidroxiapatita-de-calcio",
-    "name": "Hidroxiapatita de calcio",
+    "name": "Dermaglow",
     "especialidad": "estetica-facial",
     "zones": [
       "rostro",
@@ -422,8 +422,8 @@
       "rejuvenecimiento",
       "lineas-de-expresion"
     ],
-    "summary": "Gel biocompatible que aporta soporte y estimula colágeno. En la web anterior el nombre estaba mal escrito.",
-    "queEs": "La hidroxiapatita de calcio es un material de relleno biocompatible. A diferencia del ácido hialurónico, la red lo presenta por su capacidad de inducir colágeno y por una duración que en la página anterior se estimaba alrededor de un año, según la persona. El producto comercial vigente queda por confirmar.",
+    "summary": "Tratamiento con hidroxiapatita de calcio orientado a mejorar la firmeza y el soporte de la piel.",
+    "queEs": "La hidroxiapatita de calcio es un material de relleno biocompatible. A diferencia del ácido hialurónico, la red lo presenta por su capacidad de inducir colágeno y por una duración que en la página anterior se estimaba alrededor de un año, según la persona. Dermaglow es el nombre comercial con el que encontrarás este tratamiento en Luvania.",
     "beneficios": [
       "Busca firmeza y un soporte que no depende solo del relleno inmediato.",
       "Se usa en rostro y, en algunos planes, en manos.",
@@ -439,8 +439,8 @@
         "a": "No. Son materiales distintos. El hialurónico tiene su propia ficha en este sitio."
       },
       {
-        "q": "¿Cómo se escribía antes?",
-        "a": "La etiqueta del sitio anterior se comía una vocal. El nombre correcto es hidroxiapatita de calcio."
+        "q": "¿Por qué también aparece como hidroxiapatita de calcio?",
+        "a": "La hidroxiapatita de calcio es el nombre del material. En Luvania encontrarás el tratamiento como Dermaglow."
       },
       {
         "q": "¿Se puede retirar?",
