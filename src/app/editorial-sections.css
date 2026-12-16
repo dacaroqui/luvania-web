@@ -794,6 +794,14 @@
 .commercial-event-hero h1 { margin-block: .55rem .8rem; font-size: clamp(2.45rem, 5.5vw, 4.5rem); line-height: .98; }
 .commercial-event-hero-image { border-radius: 1rem; }
 .commercial-event-intro { color: #594a40; font-size: clamp(1rem, 2vw, 1.15rem); line-height: 1.55; }
+.commercial-event-featured > ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.35rem, 1.5vw, .7rem); }
+.commercial-event-feature { overflow: hidden; border: 1px solid #e5d2c5; border-radius: .8rem; background: #fffaf2; }
+.commercial-event-feature-image { position: relative; aspect-ratio: 1; background: #f0e4d9; }
+.commercial-event-feature-image img { object-fit: cover; }
+.commercial-event-feature-date, .commercial-event-feature-title { margin-inline: clamp(.3rem, 1.2vw, .7rem); }
+.commercial-event-feature-date { margin-top: .55rem; color: #804736; font-size: .7rem; font-weight: 750; }
+.commercial-event-feature-title { margin-block: .15rem .65rem; color: #422c23; font-size: clamp(.7rem, 1.55vw, .96rem); font-weight: 750; line-height: 1.2; }
+.commercial-event-feature-note { margin-top: .65rem; color: #65554b; font-size: .77rem; line-height: 1.4; }
 .commercial-event-cta {
   display: inline-flex;
   align-items: center;
@@ -812,6 +820,30 @@
 .commercial-event-body p, .commercial-event-body li { color: #52473f; line-height: 1.65; }
 .commercial-event-body ol { display: grid; gap: .45rem; padding-inline-start: 1.35rem; list-style: decimal; }
 .commercial-event-hours { margin-top: .55rem; color: #6c4637; font-weight: 700; }
+
+.commercial-event-branches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.25rem, 1fr));
+  gap: .65rem;
+  margin-top: .9rem;
+}
+.commercial-event-branch {
+  display: block;
+  overflow: hidden;
+  border: 1px solid #e5d2c5;
+  border-radius: .85rem;
+  background: #fffaf2;
+}
+.commercial-event-branch:hover, .commercial-event-branch:focus-visible { border-color: #733e2f; }
+.commercial-event-branch-photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  background: #f0e4d9;
+}
+.commercial-event-branch-photo img { object-fit: cover; }
+.commercial-event-branch-copy { display: grid; gap: .1rem; padding: .55rem .65rem; color: #683a2d; }
+.commercial-event-branch-copy > span { font-size: .74rem; text-decoration: underline; text-underline-offset: .18em; }
 
 .gift-promotion {
   display: grid;

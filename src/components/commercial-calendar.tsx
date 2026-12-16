@@ -9,7 +9,7 @@ const shortDate = new Intl.DateTimeFormat("es-CO", {
   day: "numeric", month: "long", timeZone: "UTC",
 });
 
-export function CommercialEventDates({ event }: { event: CommercialEvent }) {
+export function CommercialEventDates({ event }: { event: Pick<CommercialEvent, "start" | "end"> }) {
   const start = new Date(event.start);
   return event.end ? (
     <span>Del <time dateTime={event.start}>{shortDate.format(start)}</time> al <time dateTime={event.end}>{fullDate.format(new Date(event.end))}</time></span>

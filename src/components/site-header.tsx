@@ -1,6 +1,7 @@
 "use client";
 
 import { canPurchase, shopProduct } from "@/data/shop";
+import { legalDocs } from "@/data/site";
 import { especialidades } from "@/data/taxonomy";
 import { needPages, zonePages } from "@/lib/hubs";
 import { flags } from "@/lib/flags";
@@ -14,6 +15,7 @@ import { useEffect, useRef, useState } from "react";
 const needs = needPages.map((item) => ({ href: `/necesidades/${item.slug}`, name: item.name }));
 const zones = zonePages.map((item) => ({ href: `/zonas/${item.slug}`, name: item.name }));
 const specialties = especialidades.map((item) => ({ href: `/especialidades/${item.slug}`, name: item.name }));
+const christmasHref = "/eventos/novenas-y-primaton";
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -23,9 +25,13 @@ export function SiteHeader() {
 
 function PrimaryHeader({ pathname }: { pathname: string }) {
   const header = useRef<HTMLElement>(null);
+  const policyGroup = useRef<HTMLDivElement>(null);
+  const policyToggle = useRef<HTMLButtonElement>(null);
+  const mobileToggle = useRef<HTMLButtonElement>(null);
   const closeTimer = useRef<number>(0);
   const [menu, setMenu] = useState(false);
   const [mega, setMega] = useState(false);
+  const [policiesOpen, setPoliciesOpen] = useState(false);
   const [compact, setCompact] = useState(false);
   const [hoverable, setHoverable] = useState(false);
   const onTreatments = pathname.startsWith("/tratamientos");
@@ -33,6 +39,7 @@ function PrimaryHeader({ pathname }: { pathname: string }) {
   useEffect(() => {
     setMenu(false);
     setMega(false);
+    setPoliciesOpen(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -59,11 +66,20 @@ function PrimaryHeader({ pathname }: { pathname: string }) {
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
+        if (policyGroup.current?.contains(document.activeElement)) {
+          policyToggle.current?.focus();
+        } else if (mobileToggle.current?.getAttribute("aria-expanded") === "true") {
+          mobileToggle.current.focus();
+        }
         setMenu(false);
         setMega(false);
+        setPoliciesOpen(false);
       }
     };
     const onPointer = (event: PointerEvent) => {
+      if (!policyGroup.current?.contains(event.target as Node)) {
+        setPoliciesOpen(false);
+      }
       if (!header.current?.contains(event.target as Node)) {
         setMenu(false);
         setMega(false);
@@ -83,6 +99,7 @@ function PrimaryHeader({ pathname }: { pathname: string }) {
 
   const openMega = () => {
     window.clearTimeout(closeTimer.current);
+    setPoliciesOpen(false);
     setMega(true);
   };
   const scheduleClose = () => {
@@ -91,6 +108,7 @@ function PrimaryHeader({ pathname }: { pathname: string }) {
     closeTimer.current = window.setTimeout(() => setMega(false), 160);
   };
   const openSearch = () => {
+    setPoliciesOpen(false);
     const desktop = window.matchMedia("(min-width: 1024px)").matches;
     if (desktop) {
       setMenu(false);
@@ -109,13 +127,13 @@ function PrimaryHeader({ pathname }: { pathname: string }) {
         <Link href="/" className="logo-lockup shrink-0" aria-label="Luvania, inicio">
           <LogoLockup />
         </Link>
-        <nav className="hidden items-center gap-5 text-sm font-semibold lg:flex" aria-label="Principal">
+        <nav className="hidden items-center gap-3 whitespace-nowrap text-sm font-semibold lg:flex xl:gap-5" aria-label="Principal">
           <button
             type="button"
             className={`nav-drop ${mega ? "is-open" : ""} ${onTreatments && !mega ? "is-current" : ""}`}
             aria-expanded={mega}
             aria-controls="mega-tratamientos"
-            onClick={() => setMega((value) => !value)}
+            onClick={() => { setPoliciesOpen(false); setMega((value) => !value); }}
             onMouseEnter={() => { if (hoverable) openMega(); }}
             onMouseLeave={scheduleClose}
           >
@@ -127,6 +145,46 @@ function PrimaryHeader({ pathname }: { pathname: string }) {
           <Link href="/sedes" onClick={() => setMega(false)}>Sedes</Link>
           <Link href="/sobre-luvania" onClick={() => setMega(false)}>Sobre Luvania</Link>
           <Link href="/blog" onClick={() => setMega(false)}>Blog</Link>
+          <Link
+            href={christmasHref}
+            className="rounded-full bg-peach/60 px-3 py-2 font-bold text-clay hover:bg-peach"
+            aria-current={pathname === christmasHref ? "page" : undefined}
+          >
+            Navidad
+          </Link>
+          <div className="relative" ref={policyGroup}>
+            <button
+              type="button"
+              className={`nav-drop ${policiesOpen ? "is-open" : ""}`}
+              aria-expanded={policiesOpen}
+              aria-controls="politicas-escritorio"
+              ref={policyToggle}
+              onClick={() => { setMega(false); setPoliciesOpen((value) => !value); }}
+            >
+              Políticas
+              <svg className="nav-chevron" viewBox="0 0 12 12" aria-hidden="true">
+                <path d="M2.2 4.3 6 8l3.8-3.7" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+            <ul
+              id="politicas-escritorio"
+              hidden={!policiesOpen}
+              className="absolute right-0 top-full z-50 mt-2 min-w-52 rounded-2xl border border-line bg-cream p-1.5 shadow-lg"
+            >
+              {legalDocs.map((doc) => (
+                <li key={doc.slug}>
+                  <Link
+                    className="block rounded-xl px-3 py-2.5 hover:bg-peach/60 focus-visible:bg-peach/60"
+                    href={doc.href}
+                    aria-current={pathname === doc.href ? "page" : undefined}
+                    onClick={() => setPoliciesOpen(false)}
+                  >
+                    {doc.headerLabel}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </nav>
         <div className="flex items-center gap-1">
           <button type="button" className="icon-btn" aria-label="Buscar un tratamiento" onClick={openSearch}>
@@ -140,6 +198,7 @@ function PrimaryHeader({ pathname }: { pathname: string }) {
           <button
             type="button"
             className="menu-toggle lg:hidden"
+            ref={mobileToggle}
             aria-expanded={menu}
             aria-controls="menu-movil"
             aria-label={menu ? "Cerrar menú" : "Abrir menú"}
@@ -184,6 +243,14 @@ function PrimaryHeader({ pathname }: { pathname: string }) {
 
       {menu ? (
         <nav id="menu-movil" className="mobile-nav" aria-label="Móvil">
+          <Link
+            href={christmasHref}
+            className="mobile-link rounded-xl bg-peach/60 px-3 text-clay"
+            aria-current={pathname === christmasHref ? "page" : undefined}
+            onClick={() => setMenu(false)}
+          >
+            Navidad <span aria-hidden="true">✦</span>
+          </Link>
           <MegaSearch onNavigate={() => setMenu(false)} inputId="mobile-search" />
           <div onClick={() => setMenu(false)}>
             <BookButton className="btn-coral w-full">Agenda tu valoración</BookButton>
@@ -206,6 +273,18 @@ function PrimaryHeader({ pathname }: { pathname: string }) {
           <Link href="/sedes" onClick={() => setMenu(false)} className="mobile-link">Sedes</Link>
           <Link href="/sobre-luvania" onClick={() => setMenu(false)} className="mobile-link">Sobre Luvania</Link>
           <Link href="/blog" onClick={() => setMenu(false)} className="mobile-link">Blog</Link>
+          <details>
+            <summary>Políticas</summary>
+            <ul>
+              {legalDocs.map((doc) => (
+                <li key={doc.slug}>
+                  <Link href={doc.href} aria-current={pathname === doc.href ? "page" : undefined} onClick={() => setMenu(false)}>
+                    {doc.headerLabel}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </details>
           <p className="mega-also">También puedes explorar</p>
           <ExploreLinks pathname={pathname} onPick={() => setMenu(false)} />
         </nav>

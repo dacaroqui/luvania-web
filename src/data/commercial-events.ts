@@ -8,6 +8,9 @@ export type CommercialEvent = {
   description: string;
   image: string;
   imageAlt: string;
+  schedule?: { start: string; end: string; title: string; detail: string; image?: string; imageAlt?: string }[];
+  whatsappKeyword?: string;
+  purchaseBenefit?: string;
   participation: string[];
   question: { title: string; answer: string };
 };
@@ -53,21 +56,49 @@ export const commercialEvents: CommercialEvent[] = [
   },
   {
     slug: "novenas-y-primaton",
-    name: "Novenas y Primatón",
+    name: "Semana de Primatón Navideño",
     start: "2026-12-14",
-    end: "2026-12-25",
-    summary: "Una campaña de Navidad para conocer beneficios de temporada y planear cómo aprovechar tu prima.",
-    description: "Novenas y Primatón reúne contenidos navideños de Luvania con una campaña para quienes quieren destinar parte de su prima a un tratamiento. Entre el 14 y el 25 de diciembre puedes consultar qué alternativas hay para el tratamiento que te interesa y cómo acceder a ellas.",
-    image: "/images/eventos/novenas-y-primaton.webp",
-    imageAlt: "Velas encendidas y un regalo de Navidad entre ramas verdes",
+    end: "2026-12-19",
+    summary: "Una semana con beneficios en tratamientos corporales, faciales, bótox y ácido hialurónico.",
+    description: "Del 14 al 19 de diciembre de 2026, consulta con tu sede los beneficios de la Semana de Primatón Navideño. Los tratamientos participantes cambian según la fecha.",
+    image: "/images/eventos/primaton-navideno-hero.webp",
+    imageAlt: "Regalo coral con un lazo rojo junto a una vela y ramas de pino",
+    schedule: [
+      {
+        start: "2026-12-14",
+        end: "2026-12-15",
+        title: "Tratamientos corporales",
+        detail: "Del 50 % al 70 % de descuento en tratamientos corporales seleccionados.",
+        image: "/images/eventos/primaton-corporales.webp",
+        imageAlt: "Una profesional acerca un aplicador corporal al brazo de una paciente",
+      },
+      {
+        start: "2026-12-16",
+        end: "2026-12-17",
+        title: "Tratamientos faciales",
+        detail: "50 % de descuento en tratamientos faciales seleccionados.",
+        image: "/images/eventos/primaton-faciales.webp",
+        imageAlt: "Una profesional aplica una mascarilla facial con una brocha",
+      },
+      {
+        start: "2026-12-18",
+        end: "2026-12-19",
+        title: "Bótox y ácido hialurónico",
+        detail: "Descuentos especiales en bótox y ácido hialurónico. Consulta los detalles con tu sede.",
+        image: "/images/eventos/primaton-valoracion.webp",
+        imageAlt: "Una paciente se observa en un espejo durante una valoración estética",
+      },
+    ],
+    whatsappKeyword: "SEDE-ADVIENTO",
+    purchaseBenefit: "Por compras superiores a $400.000 COP durante la Primatón, recibe un obsequio sorpresa. Sujeto a disponibilidad.",
     participation: [
-      "Elige el tratamiento que quieres consultar y contacta a tu sede mencionando Primatón.",
-      "Pide la fecha exacta del beneficio, el precio y las condiciones para el tratamiento que te interesa.",
-      "Solicita una valoración para que el equipo te oriente y puedas decidir con la información completa.",
+      "Revisa en el calendario los días que corresponden al tratamiento que te interesa.",
+      "Escribe a tu sede por WhatsApp y pregunta por los tratamientos participantes y los horarios disponibles.",
+      "Agenda una valoración para que el equipo profesional te oriente antes de elegir un tratamiento.",
     ],
     question: {
-      title: "¿Los beneficios aplican todos los días del 14 al 25?",
-      answer: "El 14 al 25 de diciembre es el periodo de la campaña. Consulta en tu sede los días, tratamientos y condiciones de cada beneficio antes de reservar.",
+      title: "¿Qué condiciones aplican?",
+      answer: "Los beneficios aplican a tratamientos seleccionados en las fechas indicadas, sujetos a valoración profesional, disponibilidad y condiciones de la campaña. Confirma los detalles con tu sede antes de agendar.",
     },
   },
 ];
