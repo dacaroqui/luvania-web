@@ -1,3 +1,5 @@
+import { branchHours } from "@/lib/agenda/branch-hours";
+import { PageMotion } from "@/components/page-motion";
 import { FlorBackdrop } from "@/components/flor-backdrop";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -10,6 +12,7 @@ import type { Metadata } from "next";
 import { Bodoni_Moda, Figtree } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
+import "./editorial-sections.css";
 
 const sans = Figtree({
   subsets: ["latin"],
@@ -32,7 +35,7 @@ export const metadata: Metadata = {
   },
   description: site.description,
   applicationName: site.name,
-  robots: { index: true, follow: true },
+  robots: { index: process.env.VERCEL_ENV !== "preview", follow: true },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -41,6 +44,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="pb-24 md:pb-0">
         <FlorBackdrop />
         <ToneField />
+        <PageMotion />
         <a
           href="#contenido"
           className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-cream"
@@ -49,11 +53,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </a>
         <Providers
           demoCart={process.env.VERCEL_ENV !== "production"}
-          sedes={resolveSedes().map(({ slug, name, neighborhood, whatsapp }) => ({
+          sedes={resolveSedes().map(({ slug, name, neighborhood, whatsapp, hours, address, photo }) => ({
             slug,
             name,
             neighborhood,
             whatsapp,
+            hours: branchHours(hours),
+            address,
+            photo,
           }))}
         >
           <SiteHeader />

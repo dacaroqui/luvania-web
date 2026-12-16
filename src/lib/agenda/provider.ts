@@ -1,4 +1,4 @@
-export type AgendaModality = "presencial" | "virtual" | "hibrida";
+export type AgendaModality = "presencial" | "virtual";
 
 export type AgendaQuery = {
   modality: AgendaModality;

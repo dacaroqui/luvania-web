@@ -19,15 +19,15 @@ export const legalDocs = [
     slug: "datos",
     href: "/politicas/datos-personales",
     title: "Tratamiento de datos personales",
-    pdf: "https://luvania.com/politica-de-privacidad-luvania.pdf",
-    pdfLabel: "politica-de-privacidad-luvania.pdf",
+    headerLabel: "Política de privacidad",
+    pdf: "/politica-de-privacidad-luvania.pdf",
   },
   {
     slug: "cambios",
     href: "/politicas/cambios-y-devoluciones",
     title: "Cambios y devoluciones",
-    pdf: "https://luvania.com/POLITICA-DE-CAMBIO-LUVANIA.pdf",
-    pdfLabel: "POLITICA-DE-CAMBIO-LUVANIA.pdf",
+    headerLabel: "Cambios y devoluciones",
+    pdf: "/POLITICA-DE-CAMBIO-LUVANIA.pdf",
   },
 ] as const;
 

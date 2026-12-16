@@ -3,6 +3,7 @@ import type { Sede } from "./types";
 export const sedes: Sede[] = [
   {
     slug: "restrepo",
+    photo: "/images/sedes/restrepo.webp",
     name: "Restrepo",
     neighborhood: "Restrepo",
     address: "Cra. 24 #15-19",
@@ -29,6 +30,7 @@ export const sedes: Sede[] = [
   },
   {
     slug: "modelia",
+    photo: "/images/sedes/modelia.webp",
     name: "Modelia",
     neighborhood: "Modelia",
     address: "Cl. 24 #74a-37",
@@ -55,6 +57,7 @@ export const sedes: Sede[] = [
   },
   {
     slug: "chico",
+    photo: "/images/sedes/chico.webp",
     name: "Chicó",
     neighborhood: "Chicó",
     address: "Cra. 15 #106-47",
@@ -78,6 +81,7 @@ export const sedes: Sede[] = [
   },
   {
     slug: "venecia",
+    photo: "/images/sedes/venecia.webp",
     name: "Venecia",
     neighborhood: "Venecia",
     address: "Dg. 46a Sur #53-50",
@@ -102,6 +106,7 @@ export const sedes: Sede[] = [
   },
   {
     slug: "colina",
+    photo: "/images/sedes/colina.webp",
     name: "Colina",
     neighborhood: "Colina",
     address: "Cra. 58 #128b-34",

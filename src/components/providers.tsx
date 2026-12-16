@@ -1,8 +1,10 @@
 "use client";
 
+import { landingDefaultProfiles } from "@/data/landings/default-profiles";
 import type { AgendaSede } from "@/data/types";
 import { captureUtm, remember, track } from "@/lib/analytics";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { usePathname } from "next/navigation";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { AgendaSheet } from "./agenda-sheet";
 import { CartDrawer } from "./cart-drawer";
 import { CartProvider } from "./cart-store";
@@ -11,13 +13,17 @@ import { SedeGate } from "./sede-gate";
 
 type AgendaRequest = { tratamiento?: string; tratamientoId?: string; necesidad?: string; sede?: string; promo?: string };
 
+type CapillaryStyle = "masculino" | "femenino";
+
 type AgendaApi = {
+  capillaryStyle: CapillaryStyle;
   openAgenda: (request?: AgendaRequest) => void;
   sedes: AgendaSede[];
 };
 
 const AgendaContext = createContext<AgendaApi>({
   openAgenda: () => undefined,
+  capillaryStyle: "masculino",
   sedes: [],
 });
 
@@ -35,6 +41,25 @@ export function Providers({
   demoCart: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname().replace(/\/$/, "");
+  const initialStyle = landingDefaultProfiles[pathname] ?? "masculino";
+  const [profileChoice, setProfileChoice] = useState<{ pathname: string; style?: CapillaryStyle }>({ pathname });
+  if (profileChoice.pathname !== pathname) setProfileChoice({ pathname });
+  const capillaryStyle = profileChoice.pathname === pathname ? profileChoice.style ?? initialStyle : initialStyle;
+  const setCapillaryStyle = useCallback((style: CapillaryStyle) => setProfileChoice({ pathname, style }), [pathname]);
+  useLayoutEffect(() => {
+    if (!Object.hasOwn(landingDefaultProfiles, pathname)) return;
+    const syncProfile = () => {
+      const { hash } = window.location;
+      if (hash === "#hombre") setCapillaryStyle("masculino");
+      else if (hash === "#mujer") setCapillaryStyle("femenino");
+      else if (!hash) setProfileChoice({ pathname });
+    };
+    syncProfile();
+    window.addEventListener("hashchange", syncProfile);
+    return () => window.removeEventListener("hashchange", syncProfile);
+  }, [pathname, setCapillaryStyle]);
+
   const [tratamiento, setTratamiento] = useState<string | undefined>();
   const [tratamientoId, setTratamientoId] = useState<string | undefined>();
   const [necesidad, setNecesidad] = useState<string | undefined>();
@@ -58,14 +83,15 @@ export function Providers({
   useEffect(() => {
     captureUtm();
     const sync = () => {
-      if (window.location.hash === "#agendar") openAgenda();
+      const { hash, pathname } = window.location;
+      if (hash === "#agendar" || (hash === "#valoracion" && pathname.startsWith("/lp/"))) openAgenda();
     };
     sync();
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
   }, [openAgenda]);
 
-  const api = useMemo(() => ({ openAgenda, sedes }), [openAgenda, sedes]);
+  const api = useMemo(() => ({ openAgenda, sedes, capillaryStyle }), [openAgenda, sedes, capillaryStyle]);
 
   return (
     <AgendaContext.Provider value={api}>
@@ -76,6 +102,7 @@ export function Providers({
           <SedeGate sedes={sedes} />
           <AgendaSheet
             open={open}
+            capillaryProfile={capillaryStyle === "femenino" ? "mujer" : "hombre"}
             preview={demoCart}
             tratamientoInicial={tratamiento}
             tratamientoId={tratamientoId}
